@@ -1,0 +1,115 @@
+name: Ali Guard Offline Persian APK v2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ali-guard-offline-v2.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Restore upstream app then patch Persian offline
+        run: |
+          git remote add upstream https://github.com/hunter-pkg/Android-adb-Trojan-Scanner.git || true
+          git fetch --depth=1 upstream main
+          git checkout FETCH_HEAD -- android-app
+          cat > /tmp/patch.py <<'PY'
+          import re, json, pathlib
+          root=pathlib.Path('android-app')
+          src=root/'app/src/main/java/com/mask3d/trojanscanner'
+          NAME='علی\u200cگارد'
+          TR={'Android Trojan Scanner':NAME,'Trojan Scanner':NAME,'VirusTotal API Key (optional)':'پایگاه امضای آفلاین','VirusTotal scan (optional)':'اسکن با پایگاه امضای آفلاین','VirusTotal':'پایگاه امضای آفلاین','Check for updates':'بررسی به‌روزرسانی','Check Updates':'بررسی به‌روزرسانی','Download update':'دانلود به‌روزرسانی','Update available':'به‌روزرسانی موجود است','You are up to date':'برنامه به‌روز است','No internet connection':'بدون اتصال به اینترنت','Fully offline':'کاملاً آفلاین','Offline signature database':'پایگاه امضای آفلاین','API key':'کلید API','Paste key':'چسباندن کلید','Get a free key':'دریافت کلید رایگان','Scan installed apps':'اسکن برنامه‌های نصب‌شده','Scan Now':'اسکن کن','Start Scan':'شروع اسکن','Full Scan':'اسکن کامل','Quick Scan':'اسکن سریع','Scanning':'در حال اسکن','Scan complete':'اسکن کامل شد','Scan completed':'اسکن کامل شد','No threats found':'تهدیدی یافت نشد','Threats found':'تهدید یافت شد','No threat found':'تهدیدی یافت نشد','High risk':'خطر بالا','Medium risk':'خطر متوسط','Low risk':'خطر پایین','Critical risk':'خطر بحرانی','System app':'برنامه سیستمی','User app':'برنامه کاربر','Installed apps':'برنامه‌های نصب‌شده','Last scan':'آخرین اسکن','Please wait':'لطفاً صبر کنید','Loading':'در حال بارگذاری','Device admin':'مدیر دستگاه','Accessibility service':'سرویس دسترسی‌پذیری','Draw over other apps':'نمایش روی برنامه‌های دیگر','Unknown sources':'منابع ناشناس','Sideloaded':'نصب‌شده از منبع خارجی','Package name':'نام بسته','App name':'نام برنامه','Version':'نسخه','Permissions':'مجوزها','Permission':'مجوز','Details':'جزئیات','Settings':'تنظیمات','About':'درباره','History':'تاریخچه','Report':'گزارش','Export':'برون‌بری','Share':'اشتراک‌گذاری','Copy':'کپی','Clear':'پاک کردن','Paste':'چسباندن','Search':'جستجو','Filter':'پالایه','Uninstall':'حذف نصب','Remove':'حذف','Delete':'حذف','Cancel':'لغو','Close':'بستن','Open':'باز کردن','Back':'بازگشت','Next':'بعدی','Done':'انجام شد','Warning':'هشدار','Error':'خطا','Safe':'امن','Dangerous':'خطرناک','Suspicious':'مشکوک','Threat':'تهدید','Threats':'تهدیدها','Risk':'خطر','Score':'امتیاز','Apps':'برنامه‌ها','App':'برنامه','Scan':'اسکن','Start':'شروع','Stop':'توقف','Never':'هرگز','All':'همه','Critical':'بحرانی','High':'بالا','Medium':'متوسط','Low':'پایین','Yes':'بله','No':'خیر','Accessibility':'دسترسی‌پذیری','Overlay':'نمایش روی صفحه','Installed':'نصب‌شده','Unknown':'ناشناس','Trusted':'مورد اعتماد','Malicious':'بدافزار','Clean':'پاک','Found':'یافت شد','Checking':'در حال بررسی','Analyzing':'در حال تحلیل','Result':'نتیجه','Results':'نتایج','Summary':'خلاصه','Recommendation':'پیشنهاد','Recommended':'پیشنهاد می‌شود','Review':'بازبینی','Ignore':'نادیده گرفتن','Allow':'اجازه دادن','Block':'مسدود کردن','Enable':'فعال کردن','Disable':'غیرفعال کردن','Enabled':'فعال','Disabled':'غیرفعال','Active':'فعال','Inactive':'غیرفعال','Total':'مجموع','Count':'تعداد','Date':'تاریخ','Time':'زمان','Size':'اندازه','Path':'مسیر','File':'پرونده','Files':'پرونده‌ها','Hash':'هش','Signature':'امضا','Database':'پایگاه داده','Offline':'آفلاین','Online':'برخط','Update':'به‌روزرسانی','Updates':'به‌روزرسانی‌ها','Download':'دانلود','Help':'راهنما','Info':'اطلاعات','More':'بیشتر','Less':'کمتر','Show':'نمایش','Hide':'پنهان کردن','Select':'انتخاب','Selected':'انتخاب‌شده','Empty':'خالی','None':'هیچ‌کدام','Other':'سایر','System':'سیستم','User':'کاربر','Network':'شبکه','Internet':'اینترنت','Banking':'بانکی','Trojan':'تروجان','Malware':'بدافزار','Virus':'ویروس','Spyware':'جاسوس‌افزار','Adware':'تبلیغ‌افزار','Ransomware':'باج‌افزار','Keylogger':'کی‌لاگر','Dropper':'دروپر','Backdoor':'درب پشتی','Phishing':'فیشینگ','Scam':'کلاهبرداری','Fake':'جعلی','Hidden':'پنهان','Suspicious app':'برنامه مشکوک','Dangerous app':'برنامه خطرناک','Potentially unwanted':'احتمالاً ناخواسته','Needs review':'نیازمند بازبینی','Action required':'اقدام لازم است','Grant permission':'دادن مجوز','Permission required':'مجوز لازم است','Not found':'یافت نشد','Not available':'در دسترس نیست','Unavailable':'در دسترس نیست','Failed':'ناموفق','Success':'موفق','Successful':'موفق','Completed':'کامل شد','In progress':'در حال انجام','Ready':'آماده','Waiting':'در انتظار','Retry':'تلاش دوباره','Try again':'دوباره تلاش کنید','Something went wrong':'مشکلی پیش آمد','Are you sure':'آیا مطمئن هستید','This app':'این برنامه','Your device':'دستگاه شما','Device':'دستگاه','Security':'امنیت','Privacy':'حریم خصوصی','Protection':'محافظت','Protected':'محافظت‌شده','Not protected':'محافظت‌نشده','Heuristic':'ابتکاری','Behavior':'رفتار','Analysis':'تحلیل','Detection':'شناسایی','Detected':'شناسایی شد','Undetected':'شناسایی نشد','Engines':'موتورها','Engine':'موتور','Vendor':'ارائه‌دهنده','Category':'دسته‌بندی','Severity':'شدت','Confidence':'اطمینان','Evidence':'شواهد','Reason':'دلیل','Reasons':'دلایل','Indicator':'نشانه','Indicators':'نشانه‌ها'}
+          def tr(s,multi=False):
+              for en in sorted(TR,key=len,reverse=True):
+                  if multi and ' ' not in en: continue
+                  s=s.replace(en,TR[en])
+              return s
+          def tr_kt(t,multi=False):
+              return re.sub(r'"(?:\\.|[^"\\])*"',lambda m:'"'+tr(m.group(0)[1:-1],multi)+'"',t)
+          def tr_xml(t):
+              t=re.sub(r'(android:(?:text|hint|contentDescription)=")([^"]*)(")',lambda m:m.group(1)+tr(m.group(2))+m.group(3),t)
+              return t
+          def remove_block(text,marker):
+              i=text.find(marker)
+              if i<0: return text
+              j=text.find('{',i); depth=0; k=j
+              while k<len(text):
+                  if text[k]=='{': depth+=1
+                  elif text[k]=='}':
+                      depth-=1
+                      if depth==0: break
+                  k+=1
+              return text[:i]+text[k+1:]
+          for name in ['VirusTotalClient.kt','GitHubUpdateChecker.kt','UpdateChecker.kt']:
+              p=src/name
+              if p.exists(): p.unlink()
+          (src/'OfflineSignatureClient.kt').write_text('package com.mask3d.trojanscanner\nimport android.content.Context\nimport org.json.JSONObject\nenum class OfflineStatus { CLEAN, MALICIOUS, NOT_FOUND, RATE_LIMITED, ERROR }\ndata class OfflineLookupResult(val status: OfflineStatus, val malicious: Int = 0, val suspicious: Int = 0, val harmless: Int = 0, val undetected: Int = 0, val totalEngines: Int = 0, val threatName: String? = null, val errorMessage: String? = null)\nobject OfflineSignatureClient {\n @Volatile private var hashes: Map<String,String>? = null\n private fun load(context: Context): Map<String,String> { hashes?.let { return it }; val map = mutableMapOf<String,String>(); try { val txt = context.assets.open("virus_signatures.json").bufferedReader().use { it.readText() }; val obj = JSONObject(txt).optJSONObject("sha256"); if (obj != null) { val keys = obj.keys(); while (keys.hasNext()) { val k = keys.next(); map[k.lowercase()] = obj.optString(k) } } } catch (_: Exception) {}; hashes = map; return map }\n fun lookupSha256(context: Context, sha256: String): OfflineLookupResult { val name = load(context)[sha256.lowercase()]; return if (name != null) OfflineLookupResult(OfflineStatus.MALICIOUS, malicious = 1, totalEngines = 1, threatName = name) else OfflineLookupResult(OfflineStatus.NOT_FOUND, totalEngines = 1) }\n}\n',encoding='utf-8')
+          assets=root/'app/src/main/assets'; assets.mkdir(parents=True,exist_ok=True)
+          (assets/'virus_signatures.json').write_text(json.dumps({'name':NAME+' - پایگاه امضای آفلاین','version':'1.0','note':'Bundled offline signature database. No redistributable hash database was present in the upstream repo; heuristic signatures in ScannerEngine remain the primary offline detection. Add known-bad SHA-256 hashes under sha256 as hash:name.','sha256':{},'heuristic_categories':['banking_trojan','accessibility_abuse','overlay_attack','sms_otp_theft','device_admin_abuse','hidden_dropper','sideloaded_suspicious','fake_banking_app','spyware','ransomware']},ensure_ascii=False,indent=2),encoding='utf-8')
+          for p in root.rglob('*'):
+              if not p.is_file() or p.suffix not in ('.kt','.xml','.gradle','.kts'): continue
+              if p.name=='OfflineSignatureClient.kt': continue
+              t=p.read_text(encoding='utf-8',errors='ignore'); orig=t
+              if p.name=='MainActivity.kt':
+                  t=remove_block(t,'private fun checkForUpdates')
+                  for b in ['btnCheckUpdates','btnVirusTotalScan','btnPasteKey','btnOpenKeyPage','btnDownloadUpdate']:
+                      t=remove_block(t,b+'.setOnClickListener')
+                  t=re.sub(r'.*checkForUpdates\(.*\n','',t)
+                  t=t.replace('setContentView(R.layout.activity_main)','setContentView(R.layout.activity_main)\n        findViewById<View>(R.id.cardVirusTotal).visibility = View.GONE\n        findViewById<View>(R.id.btnCheckUpdates).visibility = View.GONE')
+              t=t.replace('VirusTotalClient','OfflineSignatureClient').replace('VtLookupResult','OfflineLookupResult').replace('VtStatus','OfflineStatus')
+              t=re.sub(r'lookupSha256\(([^,()]+),\s*cleanKey\)',r'lookupSha256(context, \1)',t)
+              t=t.replace('val vtEnabled = cleanKey.isNotEmpty()','val vtEnabled = true')
+              t=re.sub(r'val cleanKey = [^\n]*','val cleanKey = ""',t)
+              if p.suffix=='.kt': t=tr_kt(t,multi=(p.name=='ScannerEngine.kt'))
+              elif p.suffix=='.xml': t=tr_xml(t)
+              if p.name=='AndroidManifest.xml':
+                  t=re.sub(r'.*android.permission.INTERNET.*\n','',t)
+                  t=re.sub(r'.*android.permission.ACCESS_NETWORK_STATE.*\n','',t)
+                  t=t.replace('android:usesCleartextTraffic="true"','android:usesCleartextTraffic="false"')
+              if p.name=='activity_main.xml':
+                  for i in ['cardVirusTotal','btnCheckUpdates','btnDownloadUpdate']:
+                      t=t.replace('android:id="@+id/'+i+'"','android:id="@+id/'+i+'" android:visibility="gone"')
+              if p.name=='strings.xml':
+                  t=re.sub(r'(<string name="app_name">)[^<]*(</string>)',lambda m:m.group(1)+NAME+m.group(2),t)
+                  t=re.sub(r'(<string name="[^"]*">)([^<]*)(</string>)',lambda m:m.group(1)+(NAME if 'app_name' in m.group(0) else tr(m.group(2)))+m.group(3),t)
+              if p.suffix in ('.gradle','.kts'):
+                  t=re.sub(r'versionCode\s*=?\s*\d+','versionCode = 1',t)
+                  t=re.sub(r'versionName\s*=?\s*"[^"]*"','versionName = "1.0"',t)
+              if t!=orig: p.write_text(t,encoding='utf-8')
+          vals=root/'app/src/main/res/values/strings.xml'
+          if vals.exists():
+              fa=root/'app/src/main/res/values-fa'; fa.mkdir(exist_ok=True)
+              (fa/'strings.xml').write_text(vals.read_text(encoding='utf-8'),encoding='utf-8')
+          print('patched')
+          PY
+          python3 /tmp/patch.py
+          grep -RInE 'VirusTotal|GitHubUpdateChecker|checkForUpdates|android.permission.INTERNET|HttpURLConnection' android-app/app/src/main || true
+      - name: Commit patched source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A android-app
+          git diff --cached --quiet || git commit -m 'Ali Guard 1.0: Persian UI, fully offline, offline signature database'
+          git push || true
+      - name: Build release APK
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle -p android-app assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ali-guard-1.0-apk
+          path: android-app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
