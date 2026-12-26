@@ -135,7 +135,7 @@
                 <ImageView
                     android:layout_width="50dp"
                     android:layout_height="50dp"
-                    android:contentDescription="@string/برنامه_name"
+                    android:contentDescription="@string/app_name"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_shield_header_v141" />
 
