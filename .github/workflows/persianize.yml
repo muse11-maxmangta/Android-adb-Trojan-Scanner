@@ -1,0 +1,73 @@
+name: Persianize UI
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/persianize.yml']
+permissions:
+  contents: write
+jobs:
+  persianize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Translate UI strings to Persian and commit
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          R={
+          'VIRUSTOTAL SCAN':'اسکن با پایگاه امضا','VirusTotal Scan':'اسکن با پایگاه امضا','OFFLINE SCAN':'اسکن آفلاین','SCAN APK':'اسکن فایل APK','SCAN AGAIN':'اسکن دوباره','SHOW CMD LOG':'نمایش گزارش اسکن','COPY REPORT':'کپی گزارش','VIEW ON VT':'مشاهده در پایگاه امضا','COPY SHA256':'کپی SHA256','APK LOOKS SAFE':'این فایل سالم به نظر می‌رسد','APK looks safe':'این فایل سالم به نظر می‌رسد',
+          'خیرtification':'اعلان','مسدود کردنed':'مسدود شده','بانکی تروجان & دروپر Forensic Audit • خیر Root • خیر PC':'بررسی تروجان بانکی و برنامه‌های مخفی • بدون روت • بدون کامپیوتر','علیگارد':'علی‌گارد','نسخه جدید در GitHub منتشر شده است':'نسخه جدید منتشر شده است','برنامه‌های سیستمی AOSP':'برنامه‌های سیستمی اندروید',
+          'VirusTotal: HTTP 404 — file hash not in VT database (never submitted)':'پایگاه امضا: این فایل در پایگاه داده ثبت نشده است','HTTP 404 — file hash not in VT database (never submitted)':'این فایل در پایگاه داده ثبت نشده است','HTTP 404':'این فایل در پایگاه داده ثبت نشده است','file hash not in VT database':'این فایل در پایگاه داده ثبت نشده است','never submitted':'قبلاً ثبت نشده',
+          'VirusTotal: hash found in offline signature DB':'پایگاه امضا: این فایل در پایگاه امضای آفلاین پیدا شد','hash found in offline signature DB':'این فایل در پایگاه امضای آفلاین پیدا شد','VirusTotal API key missing — set VT_API_KEY in local.properties / env':'پایگاه امضا در دسترس نیست','API key missing':'کلید در دسترس نیست','VirusTotal quota exceeded (HTTP 429) — try again later':'پایگاه امضا موقتاً در دسترس نیست؛ بعداً دوباره تلاش کنید','quota exceeded':'سهمیه تمام شده','try again later':'بعداً دوباره تلاش کنید',
+          'VirusTotal request failed':'بررسی پایگاه امضا انجام نشد','request failed':'درخواست انجام نشد','VirusTotal upload failed':'ارسال فایل انجام نشد','upload failed':'ارسال انجام نشد','VirusTotal analysis timed out — check VT website later':'بررسی پایگاه امضا طول کشید؛ بعداً دوباره تلاش کنید','analysis timed out':'بررسی طول کشید','check VT website later':'بعداً دوباره تلاش کنید','VirusTotal analysis complete':'بررسی پایگاه امضا تمام شد','analysis complete':'بررسی تمام شد','VirusTotal: uploading APK for analysis…':'در حال بررسی فایل با پایگاه امضا…','uploading APK for analysis':'در حال بررسی فایل','VirusTotal: analysis queued, polling…':'بررسی پایگاه امضا در صف است…','analysis queued, polling':'بررسی در صف است','VirusTotal: file already known, fetching report…':'این فایل قبلاً شناخته شده است؛ در حال گرفتن گزارش…','file already known, fetching report':'این فایل قبلاً شناخته شده است؛ در حال گرفتن گزارش','VirusTotal: polling analysis':'در حال بررسی پایگاه امضا','polling analysis':'در حال بررسی','VirusTotal':'پایگاه امضا','virustotal':'پایگاه امضا','VT verdict':'نتیجه پایگاه امضا','VT report':'گزارش پایگاه امضا','VT engines':'موتورهای پایگاه امضا','VT:':'پایگاه امضا:',
+          'No high-confidence trojan indicators found in this scan. This is not a guarantee of safety — verify the source before installing.':'نشانه خطرناکی در این اسکن پیدا نشد. این به معنی تضمین سالم بودن نیست؛ قبل از نصب، منبع فایل را بررسی کنید.','No high-confidence trojan indicators found':'نشانه خطرناکی پیدا نشد','This is not a guarantee of safety':'این به معنی تضمین سالم بودن نیست','verify the source before installing':'قبل از نصب، منبع فایل را بررسی کنید',
+          'HIGH RISK — do not install / uninstall immediately':'خطر زیاد — نصب نکنید؛ اگر نصب است، فوراً حذفش کنید','do not install / uninstall immediately':'نصب نکنید؛ اگر نصب است، فوراً حذفش کنید','SUSPICIOUS — review findings before trusting this app':'مشکوک — قبل از اعتماد به این برنامه، یافته‌ها را بررسی کنید','review findings before trusting this app':'قبل از اعتماد به این برنامه، یافته‌ها را بررسی کنید',
+          'Trojan indicators detected — uninstall this app immediately and change banking passwords from a clean device.':'نشانه‌های تروجان پیدا شد — این برنامه را فوراً حذف کنید و رمزهای بانکی را با یک دستگاه سالم عوض کنید.','Trojan indicators detected':'نشانه‌های تروجان پیدا شد','uninstall this app immediately':'این برنامه را فوراً حذف کنید','change banking passwords from a clean device':'رمزهای بانکی را با یک دستگاه سالم عوض کنید',
+          'Suspicious indicators found. Review each finding; if you did not install this app intentionally, uninstall it.':'نشانه‌های مشکوک پیدا شد. هر یافته را بررسی کنید؛ اگر این برنامه را خودتان نصب نکرده‌اید، حذفش کنید.','Suspicious indicators found':'نشانه‌های مشکوک پیدا شد','Review each finding':'هر یافته را بررسی کنید','if you did not install this app intentionally, uninstall it':'اگر این برنامه را خودتان نصب نکرده‌اید، حذفش کنید',
+          'No strong trojan indicators. Still verify the source — sideloaded APKs are risky.':'نشانه خطرناکی پیدا نشد. با این حال منبع فایل را بررسی کنید؛ فایل‌های APK ناشناس خطرناک‌اند.','No strong trojan indicators':'نشانه خطرناکی پیدا نشد','Still verify the source':'با این حال منبع فایل را بررسی کنید','sideloaded APKs are risky':'فایل‌های APK ناشناس خطرناک‌اند',
+          'No trojan indicators detected':'ویروسی پیدا نشد','No threats found':'تهدیدی پیدا نشد','Threats found':'تهدید پیدا شد','Scan complete':'اسکن تمام شد','Scanning…':'در حال اسکن…','Scanning':'در حال اسکن','Please wait':'لطفاً صبر کنید','Error':'خطا','Failed':'انجام نشد','Unknown':'نامشخص','Safe':'سالم','Dangerous':'خطرناک','Suspicious':'مشکوک','Clean':'سالم','Malware':'بدافزار','Trojan':'تروجان','Spyware':'جاسوس‌افزار','Ransomware':'باج‌افزار','Adware':'تبلیغات مزاحم',
+          'Accessibility service abuse':'سوءاستفاده از سرویس دسترسی‌پذیری','Accessibility Abuse':'سوءاستفاده از سرویس دسترسی‌پذیری','Device admin':'مدیر دستگاه','Device Admin':'مدیر دستگاه','Overlay attack':'حمله روی صفحه','Screen overlay':'نمایش روی صفحه برنامه‌های دیگر','SMS fraud':'کلاهبرداری پیامکی','Banking trojan':'تروجان بانکی','Fake banking app':'برنامه بانکی جعلی','Credential theft':'سرقت رمز عبور','Data exfiltration':'خارج کردن اطلاعات','Command and control':'سرور فرماندهی مهاجم','Persistence':'ماندگاری در دستگاه','Obfuscation':'پنهان‌سازی کد','Native code':'کد بومی','Sideloaded':'نصب‌شده از منبع ناشناس','Unknown source':'منبع ناشناس','Installer':'نصب‌کننده','Package name':'نام بسته','Version':'نسخه','Permissions':'دسترسی‌ها','Permission':'دسترسی','Findings':'یافته‌ها','Finding':'یافته','Report':'گزارش','Share':'اشتراک‌گذاری','Copy':'کپی','Copied':'کپی شد','Close':'بستن','Cancel':'لغو','OK':'باشه','Yes':'بله','No':'نه','Settings':'تنظیمات','Uninstall':'حذف برنامه','Open':'باز کردن','Details':'جزئیات','Summary':'خلاصه','Verdict':'نتیجه','Risk':'خطر','Severity':'میزان خطر','Category':'دسته‌بندی','Evidence':'نشانه','Recommendation':'پیشنهاد','Remove':'حذف','Delete':'حذف','Install':'نصب','Installed':'نصب‌شده','System app':'برنامه سیستمی','User app':'برنامه کاربر','First installed':'اولین نصب','Last updated':'آخرین به‌روزرسانی','File size':'حجم فایل','Source':'منبع','Certificate':'گواهی امضا','Signature':'امضا','Hash':'هش','Engines':'موتورها','Detected':'شناسایی شد','Not detected':'شناسایی نشد','Not found':'پیدا نشد','Found':'پیدا شد',
+          'Play Protect':'محافظت گوگل‌پلی','Telegram':'تلگرام','WhatsApp':'واتس‌اپ','Android':'اندروید','GitHub':'گیت‌هاب','Google':'گوگل','Rooted':'روت‌شده','Root':'روت','Forensic Audit':'بررسی امنیتی','Forensic':'بررسی امنیتی','Audit':'بررسی','Dropper':'برنامه مخفی نصب‌کننده','dropper':'برنامه مخفی نصب‌کننده',
+          }
+          UI={'SMS':'پیامک','URL':'نشانی اینترنتی','IP':'آی‌پی','PC':'کامپیوتر','SHARE':'اشتراک‌گذاری','COPY':'کپی','SCAN':'اسکن','SAFE':'سالم','HIGH':'خطر زیاد','MEDIUM':'خطر متوسط','LOW':'خطر کم','CRITICAL':'خیلی خطرناک'}
+          def tr(s,ui=False):
+              for k in sorted(R,key=len,reverse=True): s=s.replace(k,R[k])
+              if ui:
+                  for k in sorted(UI,key=len,reverse=True): s=re.sub(r'\b'+re.escape(k)+r'\b',UI[k],s)
+              s=re.sub(r'v1\.4\.\d+','1.0',s)
+              return s
+          root=pathlib.Path('android-app/app/src/main')
+          print('FILES:',[str(p) for p in sorted(root.rglob('*')) if p.is_file()])
+          for p in sorted(root.rglob('*')):
+              if p.suffix not in ('.kt','.xml'): continue
+              t=p.read_text(errors='ignore'); orig=t; ui=p.name in ('MainActivity.kt','activity_main.xml','strings.xml')
+              if p.suffix=='.kt':
+                  t=re.sub(r'"""(.*?)"""',lambda m:'"""'+tr(m.group(1),ui)+'"""',t,flags=re.S)
+                  t=re.sub(r'"((?:\\.|[^"\\])*)"',lambda m:'"'+tr(m.group(1),ui)+'"',t)
+                  t=re.sub(r'\$\{([\w.]+\.severity)\}',r'${faSeverity(\1)}',t)
+                  t=re.sub(r'\$\{([\w.]+\.category)\}',r'${faCategory(\1)}',t)
+                  t=re.sub(r'\$\{([\w.]+\.vtVerdict)\}',r'${faVerdict(\1)}',t)
+                  t=re.sub(r'\$\{([\w.]+\.verdict)\}',r'${faVerdict(\1)}',t)
+                  t=re.sub(r'\$\{([\w.]+\.riskLevel)\}',r'${faSeverity(\1)}',t)
+                  t=re.sub(r'\$vtVerdict\b','${faVerdict(vtVerdict)}',t)
+                  if p.name in ('MainActivity.kt','ScannerEngine.kt') and 'fun faSeverity' not in t:
+                      t+=chr(10)+'private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "NONE" -> "بدون خطر"; else -> s }'+chr(10)
+                      t+='private fun faVerdict(s: String): String = when (s.uppercase()) { "CLEAN", "SAFE" -> "سالم"; "MALWARE" -> "بدافزار"; "TROJAN" -> "تروجان"; "SPYWARE" -> "جاسوس‌افزار"; "RANSOMWARE" -> "باج‌افزار"; "ADWARE" -> "تبلیغات مزاحم"; "PUA" -> "برنامه ناخواسته"; "SUSPICIOUS" -> "مشکوک"; "UNKNOWN" -> "نامشخص"; "VIRUS" -> "ویروس"; "INFECTED" -> "آلوده"; "DANGEROUS" -> "خطرناک"; "NOT_FOUND", "NOT FOUND" -> "پیدا نشد"; else -> s }'+chr(10)
+                      t+='private fun faCategory(s: String): String = when (s) { "Accessibility" -> "دسترسی‌پذیری"; "SMS" -> "پیامک"; "Overlay" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "Trojan" -> "تروجان"; "Malware" -> "بدافزار"; "Permissions" -> "دسترسی‌ها"; "Installer" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "Device Admin" -> "مدیر دستگاه"; "Notification" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "Scam" -> "کلاهبرداری"; "Suspicious" -> "مشکوک"; "Unknown" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }'+chr(10)
+              else:
+                  t=re.sub(r'(android:(?:text|hint|contentDescription)=")([^"]+)(")',lambda m:m.group(1)+tr(m.group(2),True)+m.group(3),t)
+                  t=re.sub(r'>([^<>]+)<',lambda m:'>'+tr(m.group(1),True)+'<',t)
+              if t!=orig: p.write_text(t); print('CHANGED',p)
+          # audit remaining Latin in user strings
+          for p in sorted(root.rglob('*')):
+              if p.suffix not in ('.kt','.xml'): continue
+              t=p.read_text(errors='ignore')
+              vals=re.findall(r'"((?:\\.|[^"\\])*)"',t) if p.suffix=='.kt' else re.findall(r'android:(?:text|hint|contentDescription)="([^"]+)"',t)+re.findall(r'>([^<>]+)<',t)
+              for v in dict.fromkeys(vals):
+                  if re.search(r'[A-Za-z]{3,}',v) and (' ' in v or re.search(r'[\u0600-\u06FF]',v)):
+                      print('REMAIN',p.name,'::',v)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-app
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Ali-Guard 1.0: fully Persian UI, offline signature scan wording" && git push; fi
