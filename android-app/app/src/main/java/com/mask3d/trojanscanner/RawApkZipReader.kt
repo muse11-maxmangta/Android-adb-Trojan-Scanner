@@ -17,7 +17,7 @@ import java.util.zip.Inflater
  * Tolerant, zero-write Raw ZIP & BadPack forensic reader for Android APKs.
  *
  * Bypasses Android 14+ ZipPathValidator crashes on poisoned ZIP paths (e.g.
- * "/اندرویدManifest.xml///.png"), detects BadPack header manipulations (fake
+ * "/AndroidManifest.xml///.png"), detects BadPack header manipulations (fake
  * encryption flags, unsupported compression methods, LFH/CD mismatches, root
  * manifest collisions, tampered STORED sizes), and still extracts real entries
  * (AndroidManifest.xml, classes*.dex, assets/, signing certificates) cleanly.
@@ -146,7 +146,7 @@ object RawApkZipReader {
                 badPackReasons.add("BadPack پنهان‌کاری: tampered or decoy critical APK entry ($name)")
             }
 
-            if (name == "اندرویدManifest.xml" && !isDir) {
+            if (name == "AndroidManifest.xml" && !isDir) {
                 manifestFileCount++
             }
 
@@ -169,12 +169,12 @@ object RawApkZipReader {
             }
 
             // Check 6: Inspect Local File Header on critical, large asset, signature, or early entries
-            val isCriticalEntry = name == "اندرویدManifest.xml" ||
+            val isCriticalEntry = name == "AndroidManifest.xml" ||
                 name == "resources.arsc" ||
                 (nameLower.startsWith("classes") && nameLower.endsWith(".dex"))
             val isSignatureEntry = nameLower.startsWith("meta-inf/") &&
                 (nameLower.endsWith(".rsa") || nameLower.endsWith(".dsa") || nameLower.endsWith(".ec"))
-            val isLargeAsset = nameLower.startsWith("assets/") && (uncompSize >= 32_768L || compSize >= 32_768L)
+            val isLargeAsset = nameLower.startsWith("فایل‌ها/") && (uncompSize >= 32_768L || compSize >= 32_768L)
             val shouldInspectLfh = isCriticalEntry || isSignatureEntry || isLargeAsset || entryIndex <= 40 ||
                 hasLeadingSlash || hasTraversal || isCriticalDecoy
 
@@ -226,7 +226,7 @@ object RawApkZipReader {
         }
 
         if (manifestFileCount > 1) {
-            badPackReasons.add("BadPack پنهان‌کاری: duplicate اندرویدManifest.xml entries ($manifestFileCount) in ZIP directory")
+            badPackReasons.add("BadPack پنهان‌کاری: duplicate AndroidManifest.xml entries ($manifestFileCount) in ZIP directory")
         }
 
         return ParsedArchive(true, false, cdOffset, entries, badPackReasons)
@@ -340,7 +340,7 @@ object RawApkZipReader {
                 val sha = md.digest(cert.encoded).joinToString("") { "%02X".format(it) }
                 if (sha == aospTestKeySha256) foundTestKey = true
                 val subj = cert.subjectX500Principal?.name.orEmpty()
-                if (subj.contains("CN=Android Debug", ignoreCase = true)) foundDebug = true
+                if (subj.contains("CN=اندروید Debug", ignoreCase = true)) foundDebug = true
             } catch (_: Exception) {
                 // Ignore malformed cert
             }

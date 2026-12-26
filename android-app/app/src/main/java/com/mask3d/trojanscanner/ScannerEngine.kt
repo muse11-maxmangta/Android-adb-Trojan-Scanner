@@ -78,7 +78,7 @@ class ScannerEngine(private val context: Context) {
             "/system/",
             "/system_ext/",
             "/product/",
-            "/vendor/",
+            "/فروشنده/",
             "/odm/",
             "/apex/",
             "/oem/",
@@ -299,9 +299,9 @@ class ScannerEngine(private val context: Context) {
             LureRule("pnb one", listOf("com.version1")),
             LureRule("kyc update", emptyList()),
             LureRule("pan update", emptyList()),
-            LureRule("pan کارت", emptyList()),
+            LureRule("pan card", emptyList()),
             LureRule("reward point", emptyList()),
-            LureRule("کارت protection", emptyList()),
+            LureRule("card protection", emptyList()),
             LureRule("cpp plan", emptyList()),
             LureRule("کارت محدودیت", emptyList()),
             LureRule("کارت activation", emptyList()),
@@ -318,9 +318,9 @@ class ScannerEngine(private val context: Context) {
             LureRule("fastag", listOf("com.ihmcl.", "com.paytm.", "in.org.npci.", "com.phonepe.", "com.snapwork.hdfc", "com.csam.icici.", "com.axis.mobile", "com.sbi.")),
             // Wedding invitation / Utility bill / Courier lures
             LureRule("wedding invitation", emptyList()),
-            LureRule("wedding کارت", emptyList()),
-            LureRule("shaadi کارت", emptyList()),
-            LureRule("invitation کارت", emptyList()),
+            LureRule("wedding card", emptyList()),
+            LureRule("shaadi card", emptyList()),
+            LureRule("invitation card", emptyList()),
             LureRule("electricity bill", emptyList()),
             LureRule("power bill", emptyList()),
             LureRule("kseb", listOf("com.kseb.ksebapp", "in.kseb.ksebapp", "in.gov.kseb")),
@@ -356,14 +356,14 @@ class ScannerEngine(private val context: Context) {
         )
 
         private val SAFE_ASSET_FOLDERS = listOf(
-            "assets/chaquopy/",
-            "assets/flutter_assets/",
-            "assets/dexopt/",
-            "assets/webkit/",
-            "assets/chromium",
-            "assets/fonts/",
-            "assets/locales/",
-            "assets/www/"
+            "فایل‌ها/chaquopy/",
+            "فایل‌ها/flutter_فایل‌ها/",
+            "فایل‌ها/dexopt/",
+            "فایل‌ها/webkit/",
+            "فایل‌ها/chromium",
+            "فایل‌ها/fonts/",
+            "فایل‌ها/locales/",
+            "فایل‌ها/www/"
         )
     }
 
@@ -469,7 +469,7 @@ class ScannerEngine(private val context: Context) {
         val vtEnabled = true
         val posture = collectDevicePosture()
 
-        onProgress(5, "مرحله 1/4: در حال بررسی دستگاه posture & سازنده keys...")
+        onProgress(5, "مرحله ۱/4: در حال بررسی دستگاه posture & سازنده keys...")
         onLog("==========================================", "#00E5FF")
         onLog("  ANDROID TROJAN & DROPPER SCANNER $APP_VERSION_LABEL", "#00E5FF")
         onLog("  دستگاه: ${Build.MANUFACTURER} ${Build.MODEL} (اندروید ${Build.VERSION.RELEASE})", "#94A3B8")
@@ -478,7 +478,7 @@ class ScannerEngine(private val context: Context) {
         delay(120)
 
         onLog("", "#94A3B8")
-        onLog("[مرحله 1/4] دستگاه posture, virtual displays & سازنده system keys...", "#00E5FF")
+        onLog("[مرحله ۱/4] دستگاه posture, virtual displays & سازنده system keys...", "#00E5FF")
         val patchCol = if (posture.patchOutdated) "#FFAB00" else "#00E676"
         val patchNote = if (posture.patchOutdated) " (older than 6 months)" else " (up to تاریخ)"
         onLog("  > امنیت Patch Level  : ${posture.securityPatch}$patchنهte", patchCol)
@@ -486,7 +486,7 @@ class ScannerEngine(private val context: Context) {
             posture.adbEnabled && posture.wifiAdbEnabled -> "USB + Wireless ADB ENABLED (turn off if unused)"
             posture.adbEnabled -> "USB Debugging ENABLED (turn off if unused)"
             posture.wifiAdbEnabled -> "Wireless Debugging ENABLED (turn off if unused)"
-            else -> "OFF"
+            else -> "خاموش"
         }
         onLog(
             "  > USB / Wireless Debug  : $debugLabel",
@@ -592,11 +592,11 @@ class ScannerEngine(private val context: Context) {
             onLog("  > برنامه‌های معتبر یا متن‌باز  : $whitelistedCount (Morphe, ReVanced, متن‌باز)", "#00E676")
         }
 
-        onProgress(18, "مرحله 2/4: در حال بررسی دسترسی‌پذیری & مدیران دستگاه...")
+        onProgress(18, "مرحله ۲/4: در حال بررسی دسترسی‌پذیری & مدیران دستگاه...")
         delay(120)
 
         onLog("", "#94A3B8")
-        onLog("[مرحله 2/4] در حال بررسی دسترسی‌پذیری فعال دسترسی‌ها & مدیران دستگاه...", "#00E5FF")
+        onLog("[مرحله ۲/4] در حال بررسی دسترسی‌پذیری فعال دسترسی‌ها & مدیران دستگاه...", "#00E5FF")
 
         val activeAccessibilityPkgs = getActiveAccessibilityPackages()
         val activeDeviceAdminPkgs = getActiveDeviceAdminPackages()
@@ -626,19 +626,19 @@ class ScannerEngine(private val context: Context) {
         } else {
             onLog("  > مدیران دستگاه فعال    : ${activeUserAdmins.size}", "#FFAB00")
             for (admPkg in activeUserAdmins) {
-                val tag = if (sideloadedPackages.contains(admPkg)) "نصب‌شده از منبع ناشناس" else "Store"
+                val tag = if (sideloadedPackages.contains(admPkg)) "نصب‌شده از منبع ناشناس" else "فروشگاه"
                 val col = if (tag == "نصب‌شده از منبع ناشناس") "#FFAB00" else "#CBD5E1"
                 onLog("     * $admPkg [$tag]", col)
             }
         }
 
-        onProgress(30, "مرحله 3/4: عمیق 2-tier APK & BadPack بررسی امنیتی...")
+        onProgress(30, "مرحله ۳/4: عمیق 2-tier APK & BadPack بررسی امنیتی...")
         delay(120)
 
         onLog("", "#94A3B8")
-        onLog("[مرحله 3/4] در حال اجرا 2-tier APK بررسی امنیتی (raw ZIP BadPack parser + زنجیره حملهs)...", "#00E5FF")
-        onLog("  > مرحله 1 نشانه : BadPack ZIP سربرگ/path tampering, خراب AXML, پنهان‌شده مرحله 2 APKs (Manifest+DEX), SvcGuard, تلگرام ربات C2", "#94A3B8")
-        onLog("  > مرحله 2 زنجیره‌ها: فعال تصرف دسترسی‌ها, پنهان بدون آیکون trojans, OTP/تماس hijacks, NFC انتقال, Fake VPN, کلاهبرداری Lures", "#94A3B8")
+        onLog("[مرحله ۳/4] در حال اجرا 2-tier APK بررسی امنیتی (raw ZIP BadPack parser + زنجیره حملهs)...", "#00E5FF")
+        onLog("  > مرحله ۱ نشانه : BadPack ZIP سربرگ/path tampering, خراب AXML, پنهان‌شده مرحله ۲ APKs (Manifest+DEX), SvcGuard, تلگرام ربات C2", "#94A3B8")
+        onLog("  > مرحله ۲ زنجیره‌ها: فعال تصرف دسترسی‌ها, پنهان بدون آیکون trojans, OTP/تماس hijacks, NFC انتقال, Fake VPN, کلاهبرداری Lures", "#94A3B8")
 
         val auditedMap = mutableMapOf<String, AppFinding>()
         val vtPriorityCandidates = mutableListOf<Pair<AppFinding, Int>>()
@@ -738,19 +738,19 @@ class ScannerEngine(private val context: Context) {
             if (apkForensics.foundSvcGuard) {
                 isTrustedOrPatched = false
                 score += 90
-                reasons.add("Confirmed تروجان بانکی سرویس پس‌زمینه نشانه داخل فایل پیدا شد classes.dex")
+                reasons.add("قطعی تروجان بانکی سرویس پس‌زمینه نشانه داخل فایل پیدا شد classes.dex")
             }
 
             if (apkForensics.embeddedApkName != null) {
                 isTrustedOrPatched = false
                 score += 85
-                reasons.add("پنهان مرحله 2 APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل ${apkبررسی امنیتیs.embeddedApkName}")
+                reasons.add("پنهان مرحله ۲ APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل ${apkبررسی امنیتیs.embeddedApkName}")
             }
 
             if (apkForensics.foundTelegramBotC2 && (hasSmsRead || declaresAccService || hasActiveAcc || declaresNotifListener)) {
                 isTrustedOrPatched = false
                 score += 85
-                reasons.add("ثابت در کد تلگرام ربات  C2 کانال همراه با SMS or دسترسی‌پذیری دسترسی‌ها (classic OTP سرقت اطلاعات)")
+                reasons.add("ثابت در کد تلگرام ربات  C2 کانال همراه با پیامک or دسترسی‌پذیری دسترسی‌ها (کلاسیک OTP سرقت اطلاعات)")
             }
 
             val hasAnySensitiveCap = hasInstallPerm || hasSmsRead || hasSmsSend ||
@@ -761,7 +761,7 @@ class ScannerEngine(private val context: Context) {
                 if (hasAnySensitiveCap) {
                     isTrustedOrPatched = false
                     score += 65
-                    reasons.add("خراب اندرویدManifest.xml AXML سربرگ همراه با دسترسی‌های حساس (banking برنامه مخفی نصب‌کننده پنهان‌کاری)")
+                    reasons.add("خراب AndroidManifest.xml AXML سربرگ همراه با دسترسی‌های حساس (بانکی برنامه مخفی نصب‌کننده پنهان‌کاری)")
                 } else {
                     score += 25
                 }
@@ -805,23 +805,23 @@ class ScannerEngine(private val context: Context) {
                     (hasQueryAll || isLauncherless || declaresAccService || declaresDeviceAdmin || hasSmsRead)
                 ) {
                     score += 65
-                    reasons.add("امضاشده با عمومی AOSP TestKey و دارد بی‌صدا برنامه-نصب‌کننده / جاسوس‌افزار دسترسی‌ها (banking برنامه مخفی نصب‌کننده pattern)")
+                    reasons.add("امضاشده با عمومی اندروید خام TestKey و دارد بی‌صدا برنامه-نصب‌کننده / جاسوس‌افزار دسترسی‌ها (بانکی برنامه مخفی نصب‌کننده نشانه)")
                 }
 
                 // Kill-Chain 2: Active Accessibility Takeover
                 if (hasActiveAcc) {
                     val accCorroborators = mutableListOf<String>()
-                    if (hasSmsRead && hasInternet) accCorroborators.add("SMS + اینترنت")
+                    if (hasSmsRead && hasInternet) accCorroborators.add("پیامک + اینترنت")
                     if (hasActiveAdmin || declaresDeviceAdmin) accCorroborators.add("مدیر دستگاه")
                     if (isLauncherless) accCorroborators.add("پنهان آیکون")
                     if (lureWarning != null) accCorroborators.add("کلاهبرداری فریب")
-                    if (hasAnyTestCert) accCorroborators.add("AOSP TestKey")
+                    if (hasAnyTestCert) accCorroborators.add("اندروید خام TestKey")
                     if (declaresVpnService && !legitVpn) accCorroborators.add("مشکوک VPN")
                     if (hasOverlayPerm && hasInternet && !declaresAutofillService) accCorroborators.add("صفحه نمایش روی صفحه")
 
                     if (accCorroborators.size >= 2) {
                         score += 80
-                        reasons.add("فعال دسترسی‌پذیری سرویس on a نصب‌شده از منبع ناشناس برنامه همراه با ${accCorroborators.joinToString(", ")} (remote banking تصرف pattern)")
+                        reasons.add("فعال دسترسی‌پذیری سرویس on a نصب‌شده از منبع ناشناس برنامه همراه با ${accCorroborators.joinToString(", ")} (remote بانکی تصرف نشانه)")
                     } else if (accCorroborators.size == 1) {
                         if (accCorroborators[0] == "صفحه نمایش روی صفحه") {
                             score += 60
@@ -853,7 +853,7 @@ class ScannerEngine(private val context: Context) {
                         (hasInstallPerm && hasInternet && hasAospTestKey)
                     if (hiddenStrong) {
                         score += 65
-                        reasons.add("پنهان بدون آیکون برنامه (no آیکون صفحه اصلی) همراه با active or banking جاسوس‌افزار دسترسی‌ها")
+                        reasons.add("پنهان بدون آیکون برنامه (no آیکون صفحه اصلی) همراه با active or بانکی جاسوس‌افزار دسترسی‌ها")
                         if (hasSmsRead || declaresAccService || hasActiveAcc || declaresDeviceAdmin || hasActiveAdmin) {
                             score += 15
                         }
@@ -868,14 +868,14 @@ class ScannerEngine(private val context: Context) {
                         (hasOverlayPerm && (hasCallPerm || hasSmsSend))
                     if (hasStealthOrTakeover) {
                         score += 55
-                        reasons.add("نصب‌شده از منبع ناشناس برنامه ترکیب SMS + اینترنت با پنهانی or تصرف دسترسی‌ها (OTP exfiltration pattern)")
+                        reasons.add("نصب‌شده از منبع ناشناس برنامه ترکیب پیامک + اینترنت با پنهانی or تصرف دسترسی‌ها (OTP exfiltration نشانه)")
                         if (hasCallPerm) {
                             score += 20
-                            reasons.add("همچنین می‌خواهد تماس / USSD دسترسی‌ها در کنار SMS (تماس انتقال تصرف pattern)")
+                            reasons.add("همچنین می‌خواهد تماس / USSD دسترسی‌ها در کنار پیامک (تماس انتقال تصرف نشانه)")
                         }
                         if (hasSmsSend) {
                             score += 10
-                            reasons.add("همچنین می‌خواهد SEND_SMS (بی‌صدا OTP توانایی فرستادن)")
+                            reasons.add("همچنین می‌خواهد SEND_پیامک (بی‌صدا OTP توانایی فرستادن)")
                         }
                         if (declaresAccService || declaresDeviceAdmin) {
                             score += 15
@@ -890,7 +890,7 @@ class ScannerEngine(private val context: Context) {
                         (hasSmsRead && hasInternet) || isLauncherless || lureWarning != null
                     if (vpnTrojanPair) {
                         score += 65
-                        reasons.add("مشکوک VPN service همراه با دسترسی‌پذیری, مدیر دستگاه, SMS, or پنهانی دسترسی‌ها (محافظت گوگل‌پلی جلوگیری pattern)")
+                        reasons.add("مشکوک VPN service همراه با دسترسی‌پذیری, مدیر دستگاه, پیامک, or پنهانی دسترسی‌ها (محافظت گوگل‌پلی جلوگیری نشانه)")
                     }
                 }
 
@@ -899,7 +899,7 @@ class ScannerEngine(private val context: Context) {
                     (hasActiveAcc || declaresAccService || hasSmsRead || isLauncherless || lureWarning != null || (hasOverlayPerm && hasAnyTestCert))
                 ) {
                     score += 65
-                    reasons.add("خطر انتقال کارت NFC: ترکیب NFC دسترسی با اینترنت و دسترسی‌پذیری, SMS, or پنهانی دسترسی‌ها")
+                    reasons.add("خطر انتقال کارت NFC: ترکیب NFC دسترسی با اینترنت و دسترسی‌پذیری, پیامک, or پنهانی دسترسی‌ها")
                 }
 
                 // Kill-Chain 7: Notification Listener OTP Stealer
@@ -988,7 +988,7 @@ class ScannerEngine(private val context: Context) {
             }
 
             val pct = 30 + (((idx + 1).coerceAtMost(totalToInspect)) * 45 / totalToInspect)
-            onProgress(pct.coerceAtMost(75), "مرحله 3/4: در حال بررسی $appName...")
+            onProgress(pct.coerceAtMost(75), "مرحله ۳/4: در حال بررسی $appName...")
         }
 
         onLog("  > فایل‌های APK عمیق باز و بررسی شدند: $deepApkScannedCount", "#00E676")
@@ -999,9 +999,9 @@ class ScannerEngine(private val context: Context) {
         // ------------------------------------------------------------------
         // PASS 4: VPN Check + VirusTotal Batch of 4 with 60s Cooldown
         // ------------------------------------------------------------------
-        onProgress(78, "مرحله 4/4: بررسی VPN و پایگاه امضا...")
+        onProgress(78, "مرحله ۴/4: بررسی VPN و پایگاه امضا...")
         onLog("", "#94A3B8")
-        onLog("[مرحله 4/4] در حال بررسی active VPN تونل & پایگاه امضا v3...", "#00E5FF")
+        onLog("[مرحله ۴/4] در حال بررسی active VPN تونل & پایگاه امضا v3...", "#00E5FF")
 
         val vpnActive = isVpnActive()
         if (vpnActive) {
@@ -1439,7 +1439,7 @@ class ScannerEngine(private val context: Context) {
                             hasAospTestKey = certCheck.hasAospTestKey
                             hasDebugCert = certCheck.hasAndroidDebugCert
                             if (hasAospTestKey) {
-                                onLog("  [!] Signing گواهی امضا : Public AOSP TestKey (reused by تروجان بانکی برنامه مخفی نصب‌کنندهs)", "#FFAB00")
+                                onLog("  [!] Signing گواهی امضا : Public اندروید خام TestKey (reused by تروجان بانکی برنامه مخفی نصب‌کنندهs)", "#FFAB00")
                             } else if (hasDebugCert) {
                                 onLog("  [i] Signing گواهی امضا : Generic اندروید Debug کلید", "#FFAB00")
                             }
@@ -1449,23 +1449,23 @@ class ScannerEngine(private val context: Context) {
                                 val name = entry.name
                                 val nameLower = name.lowercase(Locale.US)
 
-                                if (nameLower.startsWith("assets/morphe/") ||
-                                    nameLower.startsWith("assets/revanced/") ||
+                                if (nameLower.startsWith("فایل‌ها/morphe/") ||
+                                    nameLower.startsWith("فایل‌ها/revanced/") ||
                                     name == "META-INF/MORPHE.SF" ||
                                     name == "META-INF/REVANCED.SF"
                                 ) {
                                     looksLikePatchedMod = true
                                 }
 
-                                if (name == "اندرویدManifest.xml" && !hasManifest) {
+                                if (name == "AndroidManifest.xml" && !hasManifest) {
                                     hasManifest = true
                                     val manifestBytes = RawApkZipReader.readEntryBytes(channel, entry, 8_000_000)
                                     val wasTruncated = manifestBytes.size >= 8_000_000
                                     if (!wasTruncated && isAxmlMalformed(manifestBytes)) {
                                         malformedManifest = true
-                                        onLog("  [!] Malformed اندرویدManifest.xml AXML سربرگ شناسایی شد!", "#FF5252")
+                                        onLog("  [!] Malformed AndroidManifest.xml AXML سربرگ شناسایی شد!", "#FF5252")
                                     } else {
-                                        onLog("  > اندرویدManifest.xml : Valid AXML structure", "#00E676")
+                                        onLog("  > AndroidManifest.xml : Valid AXML structure", "#00E676")
                                     }
                                     axmlText = extractPrintableAxmlStrings(manifestBytes)
                                     hasSmsRead = axmlText.contains("permission.READ_SMS") || axmlText.contains("permission.RECEIVE_SMS")
@@ -1491,7 +1491,7 @@ class ScannerEngine(private val context: Context) {
                                         if (dexResult.hasDynamicDex) usesDynamicDex = true
                                         if (dexResult.hasModSignature) looksLikePatchedMod = true
                                     }
-                                } else if (nameLower.startsWith("assets/") && !SAFE_ASSET_FOLDERS.any { nameLower.startsWith(it) }) {
+                                } else if (nameLower.startsWith("فایل‌ها/") && !SAFE_ASSET_FOLDERS.any { nameLower.startsWith(it) }) {
                                     val approxSize = maxOf(entry.uncompSize, entry.compSize)
                                     if (approxSize >= 32_768L) {
                                         val sample = RawApkZipReader.readEntryBytes(channel, entry, 131_072)
@@ -1504,7 +1504,7 @@ class ScannerEngine(private val context: Context) {
                                             if (isZip) {
                                                 if (foundEmbeddedApkName == null && byteArrayZipLooksLikeApk(sample)) {
                                                     foundEmbeddedApkName = name
-                                                    onLog("  [CRITICAL] Embedded مرحله 2 APK (Manifest+DEX) شناسایی شد: $name", "#FF5252")
+                                                    onLog("  [CRITICAL] Embedded مرحله ۲ APK (Manifest+DEX) شناسایی شد: $name", "#FF5252")
                                                 }
                                             } else {
                                                 val entropy = shannonEntropy(sample)
@@ -1539,7 +1539,7 @@ class ScannerEngine(private val context: Context) {
                                 if (entry.isDirectory) continue
                                 val name = entry.name
                                 val nameLower = name.lowercase(Locale.US)
-                                if (name == "اندرویدManifest.xml") {
+                                if (name == "AndroidManifest.xml") {
                                     hasManifest = true
                                     val manifestBytes = readStreamBounded(zis, 8_000_000)
                                     if (manifestBytes.size < 8_000_000 && isAxmlMalformed(manifestBytes)) {
@@ -1574,7 +1574,7 @@ class ScannerEngine(private val context: Context) {
                 } catch (e: Exception) {
                     val msg = e.localizedMessage.orEmpty()
                     if (msg.contains("Invalid zip entry path", ignoreCase = true) ||
-                        msg.contains("encrypted", ignoreCase = true) ||
+                        msg.contains("رمزگذاری‌شده", ignoreCase = true) ||
                         msg.contains("unsupported compression", ignoreCase = true)
                     ) {
                         badPackFindings.add("BadPack پنهان‌کاری triggered اندروید ZipPathValidator: $msg")
@@ -1600,7 +1600,7 @@ class ScannerEngine(private val context: Context) {
 
             if (!hasManifest && badPackFindings.isEmpty()) {
                 score += 40
-                reasons.add("Missing اندرویدManifest.xml داخل APK archive")
+                reasons.add("Missing AndroidManifest.xml داخل APK archive")
             }
 
             // TIER 1: Hard Forensic Proof (NO hash blocklist! Pure generic forensic detection)
@@ -1611,19 +1611,19 @@ class ScannerEngine(private val context: Context) {
 
             if (foundSvcGuard && !isSelfApk) {
                 score += 90
-                reasons.add("Confirmed تروجان بانکی سرویس پس‌زمینه نشانه داخل فایل پیدا شد classes.dex")
-                onLog("  [CRITICAL] تروجان بانکی DEX marker پیدا شد!", "#FF5252")
+                reasons.add("قطعی تروجان بانکی سرویس پس‌زمینه نشانه داخل فایل پیدا شد classes.dex")
+                onLog("  [CRITICAL] تروجان بانکی DEX نشانه پیدا شد!", "#FF5252")
             }
 
             if (foundEmbeddedApkName != null && !isSelfApk) {
                 score += 85
-                reasons.add("پنهان مرحله 2 APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل $foundEmbeddedApkName")
+                reasons.add("پنهان مرحله ۲ APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل $foundEmbeddedApkName")
             }
 
             if (foundTelegramBotC2 && !isSelfApk && (hasSmsRead || hasAcc || hasNotif)) {
                 score += 85
-                reasons.add("ثابت در کد تلگرام ربات  C2 کانال همراه با SMS or دسترسی‌پذیری دسترسی‌ها")
-                onLog("  [CRITICAL] تلگرام ربات  OTP exfiltration pattern پیدا شد!", "#FF5252")
+                reasons.add("ثابت در کد تلگرام ربات  C2 کانال همراه با پیامک or دسترسی‌پذیری دسترسی‌ها")
+                onLog("  [CRITICAL] تلگرام ربات  OTP exfiltration نشانه پیدا شد!", "#FF5252")
             }
 
             val hasAnySensitiveCap = hasInstall || hasSmsRead || hasSmsSend ||
@@ -1631,7 +1631,7 @@ class ScannerEngine(private val context: Context) {
             if (malformedManifest && !isSelfApk) {
                 if (hasAnySensitiveCap) {
                     score += 65
-                    reasons.add("خراب اندرویدManifest.xml AXML سربرگ همراه با دسترسی‌های حساس (برنامه مخفی نصب‌کننده پنهان‌کاری)")
+                    reasons.add("خراب AndroidManifest.xml AXML سربرگ همراه با دسترسی‌های حساس (برنامه مخفی نصب‌کننده پنهان‌کاری)")
                 } else {
                     score += 25
                 }
@@ -1662,14 +1662,14 @@ class ScannerEngine(private val context: Context) {
 
                 if (hasAospTestKey && hasInstall && hasInternet && (hasQueryAll || hasAcc || hasAdmin || hasSmsRead)) {
                     score += 65
-                    reasons.add("امضاشده با generic عمومی AOSP TestKey و دارد بی‌صدا برنامه-نصب‌کننده / برنامه مخفی نصب‌کننده دسترسی‌ها")
+                    reasons.add("امضاشده با generic عمومی اندروید خام TestKey و دارد بی‌صدا برنامه-نصب‌کننده / برنامه مخفی نصب‌کننده دسترسی‌ها")
                 }
 
                 if (hasSmsRead && hasInternet) {
                     val hasStealthOrTakeover = hasAcc || hasAdmin || lureHit != null || hasAnyTestCert || (hasOverlay && (hasCall || hasSmsSend))
                     if (hasStealthOrTakeover) {
                         score += 55
-                        reasons.add("Requests SMS + اینترنت همراه با دسترسی‌پذیری, مدیر دستگاه, نمایش روی صفحه, or کلاهبرداری فریب (OTP سرقت اطلاعات pattern)")
+                        reasons.add("Requests پیامک + اینترنت همراه با دسترسی‌پذیری, مدیر دستگاه, نمایش روی صفحه, or کلاهبرداری فریب (OTP سرقت اطلاعات نشانه)")
                         if (hasCall) score += 20
                         if (hasSmsSend) score += 10
                         if (hasAcc || hasAdmin) score += 15
@@ -1679,18 +1679,18 @@ class ScannerEngine(private val context: Context) {
                 if (hasAcc && hasInternet && !hasAutofill) {
                     if (hasAdmin || hasSmsRead || hasOverlay) {
                         score += 65
-                        reasons.add("Declares دسترسی‌پذیری سرویس همراه با مدیر دستگاه, SMS, or صفحه نمایش روی صفحه + اینترنت (remote تصرف pattern)")
+                        reasons.add("Declares دسترسی‌پذیری سرویس همراه با مدیر دستگاه, پیامک, or صفحه نمایش روی صفحه + اینترنت (remote تصرف نشانه)")
                     }
                 }
 
                 if (hasVpn && !isLegitVpnApk && (hasAcc || hasAdmin || (hasSmsRead && hasInternet) || lureHit != null)) {
                     score += 65
-                    reasons.add("Declares VPN service در کنار دسترسی‌پذیری, مدیر دستگاه, or SMS دسترسی‌ها (محافظت گوگل‌پلی جلوگیری pattern)")
+                    reasons.add("Declares VPN service در کنار دسترسی‌پذیری, مدیر دستگاه, or پیامک دسترسی‌ها (محافظت گوگل‌پلی جلوگیری نشانه)")
                 }
 
                 if (hasNfc && hasInternet && (hasAcc || hasSmsRead || lureHit != null)) {
                     score += 65
-                    reasons.add("خطر انتقال کارت NFC: می‌خواهد NFC + اینترنت + دسترسی‌پذیری or SMS دسترسی‌ها")
+                    reasons.add("خطر انتقال کارت NFC: می‌خواهد NFC + اینترنت + دسترسی‌پذیری or پیامک دسترسی‌ها")
                 }
 
                 if (hasNotif && hasInternet && (hasAcc || hasAdmin || lureHit != null || hasAnyTestCert)) {
@@ -1700,7 +1700,7 @@ class ScannerEngine(private val context: Context) {
 
                 if (hasAospTestKey && score >= 50) {
                     score += 15
-                    reasons.add("امضاشده با generic عمومی اندروید AOSP TestKey (commonly reused by تروجان بانکی برنامه مخفی نصب‌کنندهs)")
+                    reasons.add("امضاشده با generic عمومی اندروید اندروید خام TestKey (commonly reused by تروجان بانکی برنامه مخفی نصب‌کنندهs)")
                 }
 
                 if (usesDynamicDex && (hasHighEntropyAsset || (hasBoot && (hasSmsRead || hasAcc))) && score >= 50) {
@@ -1789,7 +1789,7 @@ class ScannerEngine(private val context: Context) {
         val finalReasons = if (reasons.isNotEmpty()) {
             reasons.distinct()
         } else {
-            listOf("نه BadPack ZIP tampering, خراب manifest headers, پنهان‌شده مرحله 2 APKs, تروجان بانکی DEX markers, or confirmed تروجان زنجیره حملهs پیدا شد in این APK.")
+            listOf("نه BadPack ZIP tampering, خراب manifest headers, پنهان‌شده مرحله ۲ APKs, تروجان بانکی DEX markers, or confirmed تروجان زنجیره حملهs پیدا شد in این APK.")
         }
 
         val apkFinding = AppFinding(
@@ -1971,7 +1971,7 @@ class ScannerEngine(private val context: Context) {
                 var count = 0
                 while (count < 250) {
                     val sub = zis.nextEntry ?: break
-                    if (sub.name == "اندرویدManifest.xml") hasManifest = true
+                    if (sub.name == "AndroidManifest.xml") hasManifest = true
                     if (sub.name == "classes.dex") hasDex = true
                     if (hasManifest && hasDex) return true
                     count++
@@ -1981,7 +1981,7 @@ class ScannerEngine(private val context: Context) {
         } catch (_: Exception) {
             // Also check raw ASCII filenames inside nested BadPack APK sample if ZipPathValidator tripped
             val text = extractPrintableAxmlStrings(sample)
-            text.contains("اندرویدManifest.xml") && text.contains("classes.dex")
+            text.contains("AndroidManifest.xml") && text.contains("classes.dex")
         }
     }
 
@@ -2062,7 +2062,7 @@ class ScannerEngine(private val context: Context) {
                 if (!isDebugOrTest) {
                     val cert = cf.generateCertificate(ByteArrayInputStream(raw)) as? X509Certificate
                     val subject = cert?.subjectX500Principal?.name.orEmpty()
-                    if (subject.contains("CN=Android Debug", ignoreCase = true)) {
+                    if (subject.contains("CN=اندروید Debug", ignoreCase = true)) {
                         isDebugOrTest = true
                     }
                 }
@@ -2154,15 +2154,15 @@ class ScannerEngine(private val context: Context) {
                     val name = entry.name
                     val nameLower = name.lowercase(Locale.US)
 
-                    if (nameLower.startsWith("assets/morphe/") ||
-                        nameLower.startsWith("assets/revanced/") ||
+                    if (nameLower.startsWith("فایل‌ها/morphe/") ||
+                        nameLower.startsWith("فایل‌ها/revanced/") ||
                         name == "META-INF/MORPHE.SF" ||
                         name == "META-INF/REVANCED.SF"
                     ) {
                         detectedModSignature = true
                     }
 
-                    if (name == "اندرویدManifest.xml" && entry.uncompSize <= 8_000_000L) {
+                    if (name == "AndroidManifest.xml" && entry.uncompSize <= 8_000_000L) {
                         val manifestBytes = RawApkZipReader.readEntryBytes(channel, entry, 8_000_000)
                         if (manifestBytes.isNotEmpty() && manifestBytes.size < 8_000_000 && isAxmlMalformed(manifestBytes)) {
                             malformedManifest = true
@@ -2176,7 +2176,7 @@ class ScannerEngine(private val context: Context) {
                             if (dexResult.hasDynamicDex) usesDynamicDex = true
                             if (dexResult.hasModSignature) detectedModSignature = true
                         }
-                    } else if (nameLower.startsWith("assets/") && maxOf(entry.uncompSize, entry.compSize) >= 32_768L) {
+                    } else if (nameLower.startsWith("فایل‌ها/") && maxOf(entry.uncompSize, entry.compSize) >= 32_768L) {
                         if (SAFE_ASSET_FOLDERS.any { nameLower.startsWith(it) }) continue
                         val sample = RawApkZipReader.readEntryBytes(channel, entry, 131_072)
                         if (sample.size < 32_768) continue
@@ -2428,6 +2428,6 @@ class ScannerEngine(private val context: Context) {
     }
 }
 
-private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "NONE" -> "بدون خطر"; else -> s }
+private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "هیچ‌کدام" -> "بدون خطر"; else -> s }
 private fun faVerdict(s: String): String = when (s.uppercase()) { "CLEAN", "SAFE" -> "سالم"; "MALWARE" -> "بدافزار"; "TROJAN" -> "تروجان"; "SPYWARE" -> "جاسوس‌افزار"; "RANSOMWARE" -> "باج‌افزار"; "ADWARE" -> "تبلیغات مزاحم"; "PUA" -> "برنامه ناخواسته"; "SUSPICIOUS" -> "مشکوک"; "UNKNOWN" -> "نامشخص"; "VIRUS" -> "ویروس"; "INFECTED" -> "آلوده"; "DANGEROUS" -> "خطرناک"; "NOT_FOUND", "NOT FOUND" -> "پیدا نشد"; else -> s }
-private fun faCategory(s: String): String = when (s) { "Accessibility" -> "دسترسی‌پذیری"; "SMS" -> "پیامک"; "Overlay" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "Trojan" -> "تروجان"; "Malware" -> "بدافزار"; "Permissions" -> "دسترسی‌ها"; "Installer" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "دستگاه مدیر" -> "مدیر دستگاه"; "Notification" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "Scam" -> "کلاهبرداری"; "Suspicious" -> "مشکوک"; "Unknown" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }
+private fun faCategory(s: String): String = when (s) { "دسترسی‌پذیری" -> "دسترسی‌پذیری"; "پیامک" -> "پیامک"; "نمایش روی صفحه" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "تروجان" -> "تروجان"; "بدافزار" -> "بدافزار"; "دسترسی‌ها" -> "دسترسی‌ها"; "نصب‌کننده" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "دستگاه مدیر" -> "مدیر دستگاه"; "اعلان" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "کلاهبرداری" -> "کلاهبرداری"; "مشکوک" -> "مشکوک"; "نامشخص" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }

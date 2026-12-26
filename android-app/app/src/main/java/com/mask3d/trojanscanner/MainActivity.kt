@@ -50,8 +50,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        private const val PREFS_NAME = "trojan_scanner_prefs"
-        private const val KEY_VT_API = "vt_api_key"
+        private const val PREFS_NAME = "تروجان_scanner_prefs"
+        private const val KEY_VT_API = "vt_api_کلید"
     }
 
     private enum class ResultTab {
@@ -589,8 +589,8 @@ class MainActivity : AppCompatActivity() {
         loadVersionAndPosture()
         val p = lastPosture ?: ScannerEngine(this).collectDevicePosture()
         val patchStatus = if (p.patchOutdated) "Older than 6 months" else "Up to تاریخ"
-        val usbStatus = if (p.adbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "OFF"
-        val wifiStatus = if (p.wifiAdbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "OFF"
+        val usbStatus = if (p.adbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "خاموش"
+        val wifiStatus = if (p.wifiAdbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "خاموش"
         val displayStatus = if (p.virtualDisplays.isEmpty()) {
             "هیچ‌کدام شناسایی شد"
         } else {
@@ -667,7 +667,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
 
     private fun openDeviceAdminSettings() {
         val candidates = listOf(
-            Intent().setClassName("com.android.settings", "com.android.settings.DeviceAdminتنظیمات"),
+            Intent().setClassName("com.android.settings", "com.android.settings.DeviceAdminSettings"),
             Intent(Settings.ACTION_SECURITY_SETTINGS),
             Intent(Settings.ACTION_SETTINGS)
         )
@@ -684,7 +684,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
     private fun openAppInfoPage(packageName: String) {
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.parse("package:$packageName")
+                data = Uri.parse("نام بسته:$packageName")
             }
             startActivity(intent)
         } catch (_: Exception) {
@@ -1168,7 +1168,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
             appendLine("دستگاه: ${Build.MANUFACTURER} ${Build.MODEL} (اندروید ${Build.VERSION.RELEASE})")
             appendLine("امنیت Patch: ${summary.posture.securityPatch} | USB Debug: ${if (summary.posture.adbEnabled) "ON" else "OFF"} | WiFi Debug: ${if (summary.posture.wifiAdbEnabled) "ON" else "OFF"}")
             appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isEmpty()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
-            appendLine("نتیجه: ${summary.overallنتیجه.name} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
+            appendLine("نتیجه: ${faVerdict(summary.overallنتیجه.name)} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
             if (!summary.isStandaloneApkScan) {
                 appendLine("کاربر برنامه‌ها: ${summary.totalUserApps} | سازنده Preloads رد شد: ${summary.oemSkippedCount} | نصب‌شده از منبع ناشناس: ${summary.sideloadedCount} | Threats: ${summary.findings.size}")
                 appendLine("فعال دسترسی‌پذیری: ${summary.activeAccessibilityCount} | مدیران دستگاه فعال: ${summary.activeDeviceAdminCount} | VPN فعال: ${if (summary.vpnActive) "YES" else "NO"}")
@@ -1199,7 +1199,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
                 appendLine("خیر trojans or برنامه مخفی نصب‌کنندهs پیدا شد.")
             } else {
                 for (f in summary.findings) {
-                    appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | امتیاز: ${f.riskScore}")
+                    appendLine("[${faSeverity(f.riskLevel.name)}] ${f.appName} (${f.packageName}) | امتیاز: ${f.riskScore}")
                     appendLine("  منبع: ${f.installerLabel}")
                     if (f.sha256.isNotBlank()) appendLine("  SHA256: ${f.sha256}")
                     f.reasons.forEach { appendLine("  * $it") }
@@ -1215,7 +1215,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
                 } else {
                     for (s in summary.sideloadedApps) {
                         val vtPart = if (!s.vtSummary.isNullOrBlank()) " | پایگاه امضا: ${s.vtخلاصه}" else ""
-                        appendLine("* ${s.appName} (${s.packageName}) | ${s.installerLabel} | ${s.badgeType.name}$vtPart")
+                        appendLine("* ${s.appName} (${s.packageName}) | ${s.installerLabel} | ${faVerdict(s.badgeType.name)}$vtPart")
                     }
                 }
                 appendLine()
@@ -1254,6 +1254,6 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
     }
 }
 
-private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "NONE" -> "بدون خطر"; else -> s }
+private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "هیچ‌کدام" -> "بدون خطر"; else -> s }
 private fun faVerdict(s: String): String = when (s.uppercase()) { "CLEAN", "SAFE" -> "سالم"; "MALWARE" -> "بدافزار"; "TROJAN" -> "تروجان"; "SPYWARE" -> "جاسوس‌افزار"; "RANSOMWARE" -> "باج‌افزار"; "ADWARE" -> "تبلیغات مزاحم"; "PUA" -> "برنامه ناخواسته"; "SUSPICIOUS" -> "مشکوک"; "UNKNOWN" -> "نامشخص"; "VIRUS" -> "ویروس"; "INFECTED" -> "آلوده"; "DANGEROUS" -> "خطرناک"; "NOT_FOUND", "NOT FOUND" -> "پیدا نشد"; else -> s }
-private fun faCategory(s: String): String = when (s) { "Accessibility" -> "دسترسی‌پذیری"; "SMS" -> "پیامک"; "Overlay" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "Trojan" -> "تروجان"; "Malware" -> "بدافزار"; "Permissions" -> "دسترسی‌ها"; "Installer" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "دستگاه مدیر" -> "مدیر دستگاه"; "Notification" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "Scam" -> "کلاهبرداری"; "Suspicious" -> "مشکوک"; "Unknown" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }
+private fun faCategory(s: String): String = when (s) { "دسترسی‌پذیری" -> "دسترسی‌پذیری"; "پیامک" -> "پیامک"; "نمایش روی صفحه" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "تروجان" -> "تروجان"; "بدافزار" -> "بدافزار"; "دسترسی‌ها" -> "دسترسی‌ها"; "نصب‌کننده" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "دستگاه مدیر" -> "مدیر دستگاه"; "اعلان" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "کلاهبرداری" -> "کلاهبرداری"; "مشکوک" -> "مشکوک"; "نامشخص" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }
