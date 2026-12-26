@@ -6,7 +6,7 @@ import java.io.InputStream
 import java.nio.Buffer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.channels.پروندهChannel
+import java.nio.channels.FileChannel
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
@@ -16,7 +16,7 @@ import java.util.zip.Inflater
 /**
  * Tolerant, zero-write Raw ZIP & BadPack forensic reader for Android APKs.
  *
- * Bypasses Android 14+ ZipمسیرValidator crashes on poisoned ZIP paths (e.g.
+ * Bypasses Android 14+ ZipPathValidator crashes on poisoned ZIP paths (e.g.
  * "/AndroidManifest.xml///.png"), detects BadPack header manipulations (fake
  * encryption flags, unsupported compression methods, LFH/CD mismatches, root
  * manifest collisions, tampered STORED sizes), and still extracts real entries
@@ -38,8 +38,8 @@ object RawApkZipReader {
         val isDirectory: Boolean,
         val cdMethod: Int,
         val cdFlags: Int,
-        val compاندازه: Long,
-        val uncompاندازه: Long,
+        val compSize: Long,
+        val uncompSize: Long,
         val lfhOffset: Long,
         val dataOffset: Long
     )
@@ -57,47 +57,47 @@ object RawApkZipReader {
         val hasAndroidDebugCert: Boolean
     )
 
-    fun parse(channel: پروندهChannel): ParsedArchive {
-        val fileاندازه = try {
+    fun parse(channel: FileChannel): ParsedArchive {
+        val fileSize = try {
             channel.size()
         } catch (_: Exception) {
             return ParsedArchive(false, false, -1L, emptyList(), emptyList())
         }
-        if (fileاندازه < 22L) {
+        if (fileSize < 22L) {
             return ParsedArchive(false, false, -1L, emptyList(), emptyList())
         }
 
-        val eocd = findEocd(channel, fileاندازه)
+        val eocd = findEocd(channel, fileSize)
             ?: return ParsedArchive(false, false, -1L, emptyList(), emptyList())
 
         val cdOffset = eocd.cdOffset
-        val cdاندازه = eocd.cdاندازه
-        if (cdOffset == 0xFFFFFFFFL || cdاندازه == 0xFFFFFFFFL) {
+        val cdSize = eocd.cdSize
+        if (cdOffset == 0xFFFFFFFFL || cdSize == 0xFFFFFFFFL) {
             return ParsedArchive(true, true, -1L, emptyList(), emptyList())
         }
 
-        val badPackدلایل = mutableListOf<String>()
-        if (cdOffset < 0L || cdاندازه <= 0L || cdOffset + cdاندازه > fileاندازه) {
-            badPackدلایل.add("Tampered ZIP Central Directory bounds (BadPack archive corruption)")
-            return ParsedArchive(true, false, cdOffset, emptyList(), badPackدلایل)
+        val badPackReasons = mutableListOf<String>()
+        if (cdOffset < 0L || cdSize <= 0L || cdOffset + cdSize > fileSize) {
+            badPackReasons.add("Tampered ZIP Central Directory bounds (BadPack archive corruption)")
+            return ParsedArchive(true, false, cdOffset, emptyList(), badPackReasons)
         }
 
-        val safeCdاندازه = minOf(cdاندازه, MAX_CD_READ_BYTES.toLong()).toInt()
-        val cdBytes = readAt(channel, cdOffset, safeCdاندازه)
+        val safeCdSize = minOf(cdSize, MAX_CD_READ_BYTES.toLong()).toInt()
+        val cdBytes = readAt(channel, cdOffset, safeCdSize)
         if (cdBytes.size < 46) {
-            return ParsedArchive(false, false, cdOffset, emptyList(), badPackدلایل)
+            return ParsedArchive(false, false, cdOffset, emptyList(), badPackReasons)
         }
 
         val cdBuf = ByteBuffer.wrap(cdBytes).order(ByteOrder.LITTLE_ENDIAN)
         val entries = mutableListOf<RawEntry>()
         var pos = 0
-        var manifestپروندهتعداد = 0
-        var seenPoisonedمسیر = false
-        var seenDecoyبحرانی = false
+        var manifestFileCount = 0
+        var seenPoisonedPath = false
+        var seenDecoyCritical = false
         var seenBadMethod = false
-        var seenجعلیEncrypt = false
+        var seenFakeEncrypt = false
         var seenLfhMismatch = false
-        var seenStoreاندازهTamper = false
+        var seenStoreSizeTamper = false
         var entryIndex = 0
 
         while (pos + 46 <= cdBytes.size) {
@@ -106,80 +106,80 @@ object RawApkZipReader {
 
             val cdFlags = cdBuf.getShort(pos + 8).toInt() and 0xFFFF
             val cdMethod = cdBuf.getShort(pos + 10).toInt() and 0xFFFF
-            val compاندازه = cdBuf.getInt(pos + 20).toLong() and 0xFFFFFFFFL
-            val uncompاندازه = cdBuf.getInt(pos + 24).toLong() and 0xFFFFFFFFL
+            val compSize = cdBuf.getInt(pos + 20).toLong() and 0xFFFFFFFFL
+            val uncompSize = cdBuf.getInt(pos + 24).toLong() and 0xFFFFFFFFL
             val nameLen = cdBuf.getShort(pos + 28).toInt() and 0xFFFF
             val extraLen = cdBuf.getShort(pos + 30).toInt() and 0xFFFF
             val commentLen = cdBuf.getShort(pos + 32).toInt() and 0xFFFF
             val lfhOffset = cdBuf.getInt(pos + 42).toLong() and 0xFFFFFFFFL
 
-            val nameشروع = pos + 46
-            val nameEnd = nameشروع + nameLen
+            val nameStart = pos + 46
+            val nameEnd = nameStart + nameLen
             if (nameEnd > cdBytes.size) break
 
-            val name = String(cdBytes, nameشروع, nameLen, Charsets.UTF_8)
+            val name = String(cdBytes, nameStart, nameLen, Charsets.UTF_8)
             pos = nameEnd + extraLen + commentLen
             entryIndex++
 
-            val nameپایینer = name.lowercase(Locale.US)
+            val nameLower = name.lowercase(Locale.US)
             val isDir = name.endsWith("/")
-            val entryZip64 = compاندازه == 0xFFFFFFFFL || uncompاندازه == 0xFFFFFFFFL || lfhOffset == 0xFFFFFFFFL
+            val entryZip64 = compSize == 0xFFFFFFFFL || uncompSize == 0xFFFFFFFFL || lfhOffset == 0xFFFFFFFFL
 
-            // Check 1: Poisoned ZIP entry path (Android 14+ ZipمسیرValidator evasion)
+            // Check 1: Poisoned ZIP entry path (Android 14+ ZipPathValidator evasion)
             val hasCtrlChar = name.any { it.code < 32 }
             val hasTraversal = name == ".." || name.startsWith("../") || name.contains("/../") || name.endsWith("/..")
             val hasLeadingSlash = name.startsWith('/') || name.startsWith('\\')
-            if ((hasLeadingSlash || hasTraversal || hasCtrlChar) && !seenPoisonedمسیر) {
-                seenPoisonedمسیر = true
-                badPackدلایل.add("BadPack evasion: poisoned ZIP entry path ($name) designed to crash Android scanners")
+            if ((hasLeadingSlash || hasTraversal || hasCtrlChar) && !seenPoisonedPath) {
+                seenPoisonedPath = true
+                badPackReasons.add("BadPack evasion: poisoned ZIP entry path ($name) designed to crash Android scanners")
             }
 
-            // Check 2: روت-level decoy / collision on critical APK files (does NOT flag assets/templates/AndroidManifest.xml)
-            val strippedروت = nameپایینer.trimشروع('/')
-            val isبحرانیDecoy =
-                nameپایینer == "androidmanifest.xml/" ||
-                    nameپایینer == "classes.dex/" ||
-                    nameپایینer == "resources.arsc/" ||
-                    (strippedروت.startsWith("androidmanifest.xml") && nameپایینer != "androidmanifest.xml")
-            if (isبحرانیDecoy && !seenDecoyبحرانی) {
-                seenDecoyبحرانی = true
-                badPackدلایل.add("BadPack evasion: tampered or decoy critical APK entry ($name)")
+            // Check 2: Root-level decoy / collision on critical APK files (does NOT flag assets/templates/AndroidManifest.xml)
+            val strippedRoot = nameLower.trimStart('/')
+            val isCriticalDecoy =
+                nameLower == "androidmanifest.xml/" ||
+                    nameLower == "classes.dex/" ||
+                    nameLower == "resources.arsc/" ||
+                    (strippedRoot.startsWith("androidmanifest.xml") && nameLower != "androidmanifest.xml")
+            if (isCriticalDecoy && !seenDecoyCritical) {
+                seenDecoyCritical = true
+                badPackReasons.add("BadPack evasion: tampered or decoy critical APK entry ($name)")
             }
 
             if (name == "AndroidManifest.xml" && !isDir) {
-                manifestپروندهتعداد++
+                manifestFileCount++
             }
 
-            // Check 3: جعلی ZIP password-encryption bit (Bit 0 = 0x0001)
-            if ((cdFlags and 0x0001) != 0 && !seenجعلیEncrypt) {
-                seenجعلیEncrypt = true
-                badPackدلایل.add("BadPack evasion: fake ZIP encryption flag set on $name")
+            // Check 3: Fake ZIP password-encryption bit (Bit 0 = 0x0001)
+            if ((cdFlags and 0x0001) != 0 && !seenFakeEncrypt) {
+                seenFakeEncrypt = true
+                badPackReasons.add("BadPack evasion: fake ZIP encryption flag set on $name")
             }
 
             // Check 4: Unsupported ZIP compression method (Android ONLY uses 0=STORE or 8=DEFLATE)
             if (cdMethod != 0 && cdMethod != 8 && !isDir && !seenBadMethod) {
                 seenBadMethod = true
-                badPackدلایل.add("BadPack evasion: unsupported ZIP compression method ($cdMethod) on $name")
+                badPackReasons.add("BadPack evasion: unsupported ZIP compression method ($cdMethod) on $name")
             }
 
             // Check 5: Unit 42 BadPack Variant 1 (STORED entry with mismatched comp_size vs uncomp_size)
-            if (cdMethod == 0 && !isDir && !entryZip64 && uncompاندازه > 0L && compاندازه != uncompاندازه && !seenStoreاندازهTamper) {
-                seenStoreاندازهTamper = true
-                badPackدلایل.add("BadPack evasion: tampered STORED entry size mismatch on $name")
+            if (cdMethod == 0 && !isDir && !entryZip64 && uncompSize > 0L && compSize != uncompSize && !seenStoreSizeTamper) {
+                seenStoreSizeTamper = true
+                badPackReasons.add("BadPack evasion: tampered STORED entry size mismatch on $name")
             }
 
-            // Check 6: Inspect Local پرونده Header on critical, large asset, signature, or early entries
-            val isبحرانیEntry = name == "AndroidManifest.xml" ||
+            // Check 6: Inspect Local File Header on critical, large asset, signature, or early entries
+            val isCriticalEntry = name == "AndroidManifest.xml" ||
                 name == "resources.arsc" ||
-                (nameپایینer.startsWith("classes") && nameپایینer.endsWith(".dex"))
-            val isامضاEntry = nameپایینer.startsWith("meta-inf/") &&
-                (nameپایینer.endsWith(".rsa") || nameپایینer.endsWith(".dsa") || nameپایینer.endsWith(".ec"))
-            val isLargeAsset = nameپایینer.startsWith("assets/") && (uncompاندازه >= 32_768L || compاندازه >= 32_768L)
-            val shouldInspectLfh = isبحرانیEntry || isامضاEntry || isLargeAsset || entryIndex <= 40 ||
-                hasLeadingSlash || hasTraversal || isبحرانیDecoy
+                (nameLower.startsWith("classes") && nameLower.endsWith(".dex"))
+            val isSignatureEntry = nameLower.startsWith("meta-inf/") &&
+                (nameLower.endsWith(".rsa") || nameLower.endsWith(".dsa") || nameLower.endsWith(".ec"))
+            val isLargeAsset = nameLower.startsWith("assets/") && (uncompSize >= 32_768L || compSize >= 32_768L)
+            val shouldInspectLfh = isCriticalEntry || isSignatureEntry || isLargeAsset || entryIndex <= 40 ||
+                hasLeadingSlash || hasTraversal || isCriticalDecoy
 
             var dataOffset = -1L
-            if (shouldInspectLfh && !entryZip64 && lfhOffset >= 0L && lfhOffset + 30L <= fileاندازه) {
+            if (shouldInspectLfh && !entryZip64 && lfhOffset >= 0L && lfhOffset + 30L <= fileSize) {
                 val lfh = readAt(channel, lfhOffset, 30)
                 if (lfh.size == 30) {
                     val lfhBuf = ByteBuffer.wrap(lfh).order(ByteOrder.LITTLE_ENDIAN)
@@ -191,21 +191,21 @@ object RawApkZipReader {
                         val lfhExtraLen = lfhBuf.getShort(28).toInt() and 0xFFFF
                         dataOffset = lfhOffset + 30L + lfhNameLen + lfhExtraLen
 
-                        if ((lfhFlags and 0x0001) != 0 && !seenجعلیEncrypt) {
-                            seenجعلیEncrypt = true
-                            badPackدلایل.add("BadPack evasion: fake ZIP encryption flag in Local پرونده Header ($name)")
+                        if ((lfhFlags and 0x0001) != 0 && !seenFakeEncrypt) {
+                            seenFakeEncrypt = true
+                            badPackReasons.add("BadPack evasion: fake ZIP encryption flag in Local پرونده Header ($name)")
                         }
                         if (lfhMethod != 0 && lfhMethod != 8 && !isDir && !seenBadMethod) {
                             seenBadMethod = true
-                            badPackدلایل.add("BadPack evasion: unsupported compression method ($lfhMethod) in Local پرونده Header ($name)")
+                            badPackReasons.add("BadPack evasion: unsupported compression method ($lfhMethod) in Local پرونده Header ($name)")
                         }
                         val hasDataDesc = ((lfhFlags and 0x0008) != 0) || ((cdFlags and 0x0008) != 0)
                         if (lfhMethod != cdMethod && !isDir && !seenLfhMismatch) {
                             seenLfhMismatch = true
-                            badPackدلایل.add("BadPack evasion: Local vs Central Directory compression mismatch ($lfhMethod vs $cdMethod) on $name")
-                        } else if (isبحرانیEntry && !hasDataDesc && lfhComp != 0xFFFFFFFFL && lfhComp != compاندازه && !seenLfhMismatch) {
+                            badPackReasons.add("BadPack evasion: Local vs Central Directory compression mismatch ($lfhMethod vs $cdMethod) on $name")
+                        } else if (isCriticalEntry && !hasDataDesc && lfhComp != 0xFFFFFFFFL && lfhComp != compSize && !seenLfhMismatch) {
                             seenLfhMismatch = true
-                            badPackدلایل.add("BadPack evasion: Local vs Central Directory size mismatch on $name")
+                            badPackReasons.add("BadPack evasion: Local vs Central Directory size mismatch on $name")
                         }
                     }
                 }
@@ -217,22 +217,22 @@ object RawApkZipReader {
                     isDirectory = isDir,
                     cdMethod = cdMethod,
                     cdFlags = cdFlags,
-                    compاندازه = compاندازه,
-                    uncompاندازه = uncompاندازه,
+                    compSize = compSize,
+                    uncompSize = uncompSize,
                     lfhOffset = lfhOffset,
                     dataOffset = dataOffset
                 )
             )
         }
 
-        if (manifestپروندهتعداد > 1) {
-            badPackدلایل.add("BadPack evasion: duplicate AndroidManifest.xml entries ($manifestپروندهتعداد) in ZIP directory")
+        if (manifestFileCount > 1) {
+            badPackReasons.add("BadPack evasion: duplicate AndroidManifest.xml entries ($manifestپروندهتعداد) in ZIP directory")
         }
 
-        return ParsedArchive(true, false, cdOffset, entries, badPackدلایل)
+        return ParsedArchive(true, false, cdOffset, entries, badPackReasons)
     }
 
-    fun resolveDataOffset(channel: پروندهChannel, entry: RawEntry): Long {
+    fun resolveDataOffset(channel: FileChannel, entry: RawEntry): Long {
         if (entry.dataOffset >= 0L) return entry.dataOffset
         if (entry.lfhOffset < 0L) return -1L
         val lfh = readAt(channel, entry.lfhOffset, 30)
@@ -247,32 +247,32 @@ object RawApkZipReader {
     /**
      * Tolerantly extracts up to [maxUncompBytes] from an entry, matching Android's runtime:
      * - Method 8 (DEFLATED): raw Inflater(true), falling back to raw STORED bytes if BadPack lied about DEFLATE.
-     * - Method 0 (STORED) or tampered unknown method: reads raw bytes using uncompاندازه (just like Android's installer).
+     * - Method 0 (STORED) or tampered unknown method: reads raw bytes using uncompSize (just like Android's installer).
      */
-    fun readEntryBytes(channel: پروندهChannel, entry: RawEntry, maxUncompBytes: Int): ByteArray {
+    fun readEntryBytes(channel: FileChannel, entry: RawEntry, maxUncompBytes: Int): ByteArray {
         val dataOff = resolveDataOffset(channel, entry)
         if (dataOff < 0L) return ByteArray(0)
-        val fileاندازه = try { channel.size() } catch (_: Exception) { return ByteArray(0) }
-        if (dataOff >= fileاندازه) return ByteArray(0)
+        val fileSize = try { channel.size() } catch (_: Exception) { return ByteArray(0) }
+        if (dataOff >= fileSize) return ByteArray(0)
 
         if (entry.cdMethod == 8) {
             val compLen = minOf(
-                if (entry.compاندازه > 0L) entry.compاندازه else (fileاندازه - dataOff),
-                fileاندازه - dataOff,
+                if (entry.compSize > 0L) entry.compSize else (fileSize - dataOff),
+                fileSize - dataOff,
                 (maxUncompBytes.toLong() * 2L).coerceAtMost(24L * 1024L * 1024L)
             ).toInt()
             if (compLen <= 0) return ByteArray(0)
             val compBytes = readAt(channel, dataOff, compLen)
             val inflated = tryInflateRaw(compBytes, maxUncompBytes)
-            if (inflated != null && inflated.isخیرtخالی()) {
+            if (inflated != null && inflated.isNotEmpty()) {
                 return inflated
             }
             // BadPack fallback: entry claimed DEFLATE but stored raw bytes
             return compBytes.copyOf(minOf(compBytes.size, maxUncompBytes))
         }
 
-        val targetLen = if (entry.uncompاندازه > 0L) entry.uncompاندازه else entry.compاندازه
-        val safeLen = minOf(targetLen, fileاندازه - dataOff, maxUncompBytes.toLong()).toInt()
+        val targetLen = if (entry.uncompSize > 0L) entry.uncompSize else entry.compSize
+        val safeLen = minOf(targetLen, fileSize - dataOff, maxUncompBytes.toLong()).toInt()
         if (safeLen <= 0) return ByteArray(0)
         return readAt(channel, dataOff, safeLen)
     }
@@ -281,20 +281,20 @@ object RawApkZipReader {
      * Streams decompressed (or raw STORED) bytes of an entry into [consumer] with bounded RAM (~128 KB).
      */
     fun streamEntry(
-        channel: پروندهChannel,
+        channel: FileChannel,
         entry: RawEntry,
         maxUncompBytes: Int,
         consumer: (InputStream) -> Unit
     ) {
         val dataOff = resolveDataOffset(channel, entry)
         if (dataOff < 0L) return
-        val fileاندازه = try { channel.size() } catch (_: Exception) { return }
-        if (dataOff >= fileاندازه) return
+        val fileSize = try { channel.size() } catch (_: Exception) { return }
+        if (dataOff >= fileSize) return
 
         if (entry.cdMethod == 8) {
             val compLen = minOf(
-                if (entry.compاندازه > 0L) entry.compاندازه else (fileاندازه - dataOff),
-                fileاندازه - dataOff
+                if (entry.compSize > 0L) entry.compSize else (fileSize - dataOff),
+                fileSize - dataOff
             )
             if (compLen <= 0L) return
             val inflater = Inflater(true)
@@ -313,8 +313,8 @@ object RawApkZipReader {
         }
 
         val rawLen = minOf(
-            if (entry.uncompاندازه > 0L) entry.uncompاندازه else entry.compاندازه,
-            fileاندازه - dataOff,
+            if (entry.uncompSize > 0L) entry.uncompSize else entry.compSize,
+            fileSize - dataOff,
             maxUncompBytes.toLong()
         )
         if (rawLen <= 0L) return
@@ -322,11 +322,11 @@ object RawApkZipReader {
     }
 
     /**
-     * Inspects APK signing certificates across v1 (META-INF RSA, DSA, EC files) AND v2/v3 APK Signing مسدود کردن
+     * Inspects APK signing certificates across v1 (META-INF RSA, DSA, EC files) AND v2/v3 APK Signing Block
      * so SCAN APK detects public AOSP TestKey & Android Debug certificates without installing the APK.
      */
     fun inspectSigningCertificates(
-        channel: پروندهChannel,
+        channel: FileChannel,
         archive: ParsedArchive,
         aospTestKeySha256: String
     ): ApkCertCheck {
@@ -339,10 +339,10 @@ object RawApkZipReader {
             try {
                 val sha = md.digest(cert.encoded).joinToString("") { "%02X".format(it) }
                 if (sha == aospTestKeySha256) foundTestKey = true
-                val subj = cert.subjectX500Principal?.name.orخالی()
+                val subj = cert.subjectX500Principal?.name.orEmpty()
                 if (subj.contains("CN=Android Debug", ignoreCase = true)) foundDebug = true
             } catch (_: Exception) {
-                // نادیده گرفتن malformed cert
+                // Ignore malformed cert
             }
         }
 
@@ -354,33 +354,33 @@ object RawApkZipReader {
                 (lower.endsWith(".rsa") || lower.endsWith(".dsa") || lower.endsWith(".ec"))
             ) {
                 val bytes = readEntryBytes(channel, entry, 512_000)
-                if (bytes.isخیرtخالی()) {
+                if (bytes.isNotEmpty()) {
                     try {
                         val certs = cf.generateCertificates(ByteArrayInputStream(bytes))
                         for (c in certs) {
                             if (c is X509Certificate) checkCert(c)
                         }
                     } catch (_: Exception) {
-                        // نادیده گرفتن non-standard PKCS#7 block
+                        // Ignore non-standard PKCS#7 block
                     }
                 }
             }
         }
 
-        // 2. Check v2 / v3 APK Signing مسدود کردن immediately preceding Central Directory
+        // 2. Check v2 / v3 APK Signing Block immediately preceding Central Directory
         if (!foundTestKey && archive.cdOffset >= 32L) {
             try {
                 val footer = readAt(channel, archive.cdOffset - 24L, 24)
                 if (footer.size == 24) {
                     val magic = String(footer, 8, 16, Charsets.US_ASCII)
                     if (magic == APK_SIG_BLOCK_MAGIC) {
-                        val blockاندازه = ByteBuffer.wrap(footer, 0, 8).order(ByteOrder.LITTLE_ENDIAN).long
-                        if (blockاندازه in 32L..MAX_SIG_BLOCK_BYTES.toLong()) {
-                            val blockشروع = archive.cdOffset - blockاندازه - 8L
-                            if (blockشروع >= 0L) {
-                                val pairsLen = (blockاندازه - 24L).toInt()
+                        val blockSize = ByteBuffer.wrap(footer, 0, 8).order(ByteOrder.LITTLE_ENDIAN).long
+                        if (blockSize in 32L..MAX_SIG_BLOCK_BYTES.toLong()) {
+                            val blockStart = archive.cdOffset - blockSize - 8L
+                            if (blockStart >= 0L) {
+                                val pairsLen = (blockSize - 24L).toInt()
                                 if (pairsLen > 12) {
-                                    val blockData = readAt(channel, blockشروع + 8L, pairsLen)
+                                    val blockData = readAt(channel, blockStart + 8L, pairsLen)
                                     extractV2V3Certs(blockData, cf, ::checkCert)
                                 }
                             }
@@ -388,7 +388,7 @@ object RawApkZipReader {
                     }
                 }
             } catch (_: Exception) {
-                // امن fallback
+                // Safe fallback
             }
         }
 
@@ -407,17 +407,17 @@ object RawApkZipReader {
             pos += 8
             if (pairLen < 4L || pos + pairLen > pairsBytes.size) break
             val id = buf.getInt(pos)
-            val valشروع = pos + 4
+            val valStart = pos + 4
             val valLen = (pairLen - 4L).toInt()
             pos += pairLen.toInt()
 
             if (id == APK_V2_SCHEME_ID || id == APK_V3_SCHEME_ID) {
                 try {
-                    val schemeBuf = ByteBuffer.wrap(pairsBytes, valشروع, valLen).order(ByteOrder.LITTLE_ENDIAN)
+                    val schemeBuf = ByteBuffer.wrap(pairsBytes, valStart, valLen).order(ByteOrder.LITTLE_ENDIAN)
                     if (schemeBuf.remaining() < 4) continue
                     val signersLen = schemeBuf.int
                     val signersEnd = schemeBuf.position() + signersLen
-                    if (signersLen <= 0 || signersEnd > valشروع + valLen) continue
+                    if (signersLen <= 0 || signersEnd > valStart + valLen) continue
                     while (schemeBuf.position() + 4 <= signersEnd) {
                         val signerLen = schemeBuf.int
                         val signerEnd = schemeBuf.position() + signerLen
@@ -444,7 +444,7 @@ object RawApkZipReader {
                                                     val cert = cf.generateCertificate(ByteArrayInputStream(certDer)) as? X509Certificate
                                                     if (cert != null) onCert(cert)
                                                 } catch (_: Exception) {
-                                                    // نادیده گرفتن single cert parse failure
+                                                    // Ignore single cert parse failure
                                                 }
                                             }
                                         }
@@ -455,21 +455,21 @@ object RawApkZipReader {
                         (schemeBuf as Buffer).position(signerEnd)
                     }
                 } catch (_: Exception) {
-                    // امن fallback
+                    // Safe fallback
                 }
             }
         }
     }
 
-    private data class Eocdاطلاعات(
+    private data class EocdInfo(
         val eocdOffset: Long,
-        val cdاندازه: Long,
+        val cdSize: Long,
         val cdOffset: Long
     )
 
-    private fun findEocd(channel: پروندهChannel, fileاندازه: Long): Eocdاطلاعات? {
-        val searchLen = minOf(fileاندازه, 65_557L).toInt()
-        val start = fileاندازه - searchLen
+    private fun findEocd(channel: FileChannel, fileSize: Long): EocdInfo? {
+        val searchLen = minOf(fileSize, 65_557L).toInt()
+        val start = fileSize - searchLen
         val tail = readAt(channel, start, searchLen)
         if (tail.size < 22) return null
         val buf = ByteBuffer.wrap(tail).order(ByteOrder.LITTLE_ENDIAN)
@@ -477,16 +477,16 @@ object RawApkZipReader {
             if (buf.getInt(i) == SIG_EOCD) {
                 val commentLen = buf.getShort(i + 20).toInt() and 0xFFFF
                 if (i + 22 + commentLen == tail.size) {
-                    val cdاندازه = buf.getInt(i + 12).toLong() and 0xFFFFFFFFL
+                    val cdSize = buf.getInt(i + 12).toLong() and 0xFFFFFFFFL
                     val cdOffset = buf.getInt(i + 16).toLong() and 0xFFFFFFFFL
-                    return Eocdاطلاعات(start + i, cdاندازه, cdOffset)
+                    return EocdInfo(start + i, cdSize, cdOffset)
                 }
             }
         }
         return null
     }
 
-    private fun readAt(channel: پروندهChannel, offset: Long, length: Int): ByteArray {
+    private fun readAt(channel: FileChannel, offset: Long, length: Int): ByteArray {
         if (length <= 0 || offset < 0L) return ByteArray(0)
         val buf = ByteBuffer.allocate(length)
         var pos = offset
@@ -524,7 +524,7 @@ object RawApkZipReader {
     }
 
     private class ChannelSliceInputStream(
-        private val channel: پروندهChannel,
+        private val channel: FileChannel,
         startOffset: Long,
         length: Long
     ) : InputStream() {

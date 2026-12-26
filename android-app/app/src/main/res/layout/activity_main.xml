@@ -7,19 +7,19 @@
     android:background="@color/bg_dark"
     android:orientation="vertical">
 
-    <!-- Automatic Top به‌روزرسانی Available Bar (پنهان unless newer GitHub release detected) -->
+    <!-- Automatic Top Update Available Bar (Hidden unless newer GitHub release detected) -->
     <LinearLayout
-        android:id="@+id/layoutبه‌روزرسانیBanner"
+        android:id="@+id/layoutUpdateBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginشروع="12dp"
+        android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="6dp"
         android:background="@drawable/bg_update_banner_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingشروع="14dp"
+        android:paddingStart="14dp"
         android:paddingEnd="10dp"
         android:paddingTop="10dp"
         android:paddingBottom="10dp"
@@ -34,38 +34,38 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginشروع="12dp"
+            android:layout_marginStart="12dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvبه‌روزرسانیBannerنسخه"
+                android:id="@+id/tvUpdateBannerVersion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="v1.4.5"
                 android:textColor="@color/text_primary"
-                android:textاندازه="14sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvبه‌روزرسانیBannerSubtitle"
+                android:id="@+id/tvUpdateBannerSubtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="به‌روزرسانی موجود است"
                 android:textColor="@color/text_secondary"
-                android:textاندازه="12sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <ImageView
-            android:id="@+id/btnبه‌روزرسانیاطلاعات"
+            android:id="@+id/btnUpdateInfo"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:background="?attr/selectableItemبازگشتgroundBorderless"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="به‌روزرسانی details"
             android:focusable="true"
@@ -73,31 +73,31 @@
             android:src="@drawable/ic_info_circle" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnبه‌روزرسانیAction"
+            android:id="@+id/btnUpdateAction"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
-            android:layout_marginشروع="6dp"
+            android:layout_marginStart="6dp"
             android:elevation="0dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingشروع="16dp"
+            android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:stateListAnimator="@null"
             android:text="به‌روزرسانی"
-            android:textهمهCaps="false"
+            android:textAllCaps="false"
             android:textColor="#0F172A"
-            android:textاندازه="13sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:backgroundTint="#F8FAFC"
             app:cornerRadius="18dp" />
 
         <ImageView
-            android:id="@+id/btnبه‌روزرسانیDismiss"
+            android:id="@+id/btnUpdateDismiss"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:layout_marginشروع="4dp"
-            android:background="?attr/selectableItemبازگشتgroundBorderless"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="Dismiss update"
             android:focusable="true"
@@ -119,12 +119,12 @@
             android:layout_height="wrap_content"
             android:gravity="top"
             android:orientation="vertical"
-            android:paddingشروع="18dp"
+            android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:paddingTop="8dp"
             android:paddingBottom="18dp">
 
-            <!-- برنامه Header with Uploaded Shield Icon & نسخه Chip -->
+            <!-- App Header with Uploaded Shield Icon & Version Chip -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -146,7 +146,7 @@
                     android:gravity="center"
                     android:text="علی‌گارد"
                     android:textColor="@color/text_primary"
-                    android:textاندازه="22sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -154,23 +154,23 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:gravity="center"
-                    android:text="بانکی تروجان &amp; دروپر Forensic Audit • خیر روت • خیر PC"
+                    android:text="بانکی تروجان &amp; دروپر Forensic Audit • خیر Root • خیر PC"
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="11.5sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
-                    android:id="@+id/tvنسخهBadge"
+                    android:id="@+id/tvVersionBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_chip"
-                    android:paddingشروع="14dp"
+                    android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:paddingTop="4dp"
                     android:paddingBottom="4dp"
                     android:text="v1.4.4 (نصب‌شده)"
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="11sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <!-- STATE 1: HOME SCREEN (Exact UI match to reworked design) -->
@@ -182,7 +182,7 @@
 
                 <!-- 1. VIRUSTOTAL SCAN (Top Full Width Yellow/Amber Button) -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnپایگاه امضای آفلایناسکن"
+                    android:id="@+id/btnVirusTotalScan"
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
                     android:elevation="0dp"
@@ -190,12 +190,12 @@
                     android:stateListAnimator="@null"
                     android:text="VIRUSTOTAL SCAN"
                     android:textColor="@color/bg_dark"
-                    android:textاندازه="14.5sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold"
                     app:backgroundTint="#FFB300"
                     app:cornerRadius="12dp" />
 
-                <!-- پنهان پایگاه امضای آفلاین API Key Box (برنامهears directly under VIRUSTOTAL SCAN when tapped) -->
+                <!-- Hidden VirusTotal API Key Box (Appears directly under VIRUSTOTAL SCAN when tapped) -->
                 <LinearLayout
                     android:id="@+id/layoutVtBox"
                     android:layout_width="match_parent"
@@ -213,7 +213,7 @@
                         android:layout_marginBottom="8dp"
                         android:text="Saved پایگاه امضای آفلاین کلید API loaded."
                         android:textColor="@color/accent_green"
-                        android:textاندازه="12sp"
+                        android:textSize="12sp"
                         android:visibility="gone" />
 
                     <EditText
@@ -222,13 +222,13 @@
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
                         android:hint="چسباندن پایگاه امضای آفلاین API Key here"
-                        android:inputType="textخیرSuggestions"
-                        android:paddingشروع="12dp"
+                        android:inputType="textNoSuggestions"
+                        android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
                         android:textColorHint="#64748B"
-                        android:textاندازه="13sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -237,7 +237,7 @@
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnچسباندنKey"
+                            android:id="@+id/btnPasteKey"
                             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                             android:layout_width="0dp"
                             android:layout_height="46dp"
@@ -245,19 +245,19 @@
                             android:layout_weight="1"
                             android:text="PASTE KEY"
                             android:textColor="@color/text_primary"
-                            android:textاندازه="12sp"
+                            android:textSize="12sp"
                             app:cornerRadius="10dp"
                             app:strokeColor="@color/border_subtle" />
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnشروعVtاسکن"
+                            android:id="@+id/btnStartVtScan"
                             android:layout_width="0dp"
                             android:layout_height="46dp"
-                            android:layout_marginشروع="6dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1.3"
                             android:text="SAVE &amp; SCAN"
                             android:textColor="@color/bg_dark"
-                            android:textاندازه="12sp"
+                            android:textSize="12sp"
                             android:textStyle="bold"
                             app:backgroundTint="#FFB300"
                             app:cornerRadius="10dp" />
@@ -275,7 +275,7 @@
                             android:layout_height="wrap_content"
                             android:text="Batch of 4 with 60s cooldown •"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="11sp" />
+                            android:textSize="11sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnGetKeyHome"
@@ -283,19 +283,19 @@
                             android:layout_width="wrap_content"
                             android:layout_height="34dp"
                             android:minWidth="0dp"
-                            android:paddingشروع="6dp"
+                            android:paddingStart="6dp"
                             android:paddingEnd="6dp"
                             android:text="Get Free Key →"
-                            android:textهمهCaps="false"
+                            android:textAllCaps="false"
                             android:textColor="@color/accent_cyan"
-                            android:textاندازه="11.5sp"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <!-- 2. OFFLINE SCAN (Middle Full Width Green Button) -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnآفلایناسکن"
+                    android:id="@+id/btnOfflineScan"
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
                     android:layout_marginTop="12dp"
@@ -304,7 +304,7 @@
                     android:stateListAnimator="@null"
                     android:text="OFFLINE SCAN"
                     android:textColor="@color/bg_dark"
-                    android:textاندازه="14.5sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/accent_green"
                     app:cornerRadius="12dp" />
@@ -319,7 +319,7 @@
                     android:weightSum="10">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnاسکنApk"
+                        android:id="@+id/btnScanApk"
                         android:layout_width="0dp"
                         android:layout_height="52dp"
                         android:layout_weight="6.0"
@@ -328,7 +328,7 @@
                         android:stateListAnimator="@null"
                         android:text="SCAN APK"
                         android:textColor="@color/bg_dark"
-                        android:textاندازه="14.5sp"
+                        android:textSize="14.5sp"
                         android:textStyle="bold"
                         app:backgroundTint="@color/accent_cyan"
                         app:cornerRadius="12dp" />
@@ -343,7 +343,7 @@
                     android:letterSpacing="0.06"
                     android:text="AUDIT CAPABILITIES"
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="11sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <!-- Row 1 -->
@@ -372,7 +372,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -380,7 +380,7 @@
                                 android:layout_weight="1"
                                 android:text="4 Pass Forensic موتور"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -390,13 +390,13 @@
                             android:layout_marginTop="4dp"
                             android:text="Manifest, DEX, assets, testkeys"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginشروع="5dp"
+                        android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_cap_card"
                         android:orientation="vertical"
@@ -413,7 +413,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -421,7 +421,7 @@
                                 android:layout_weight="1"
                                 android:text="دسترسی‌پذیری &amp; Admin"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -431,7 +431,7 @@
                             android:layout_marginTop="4dp"
                             android:text="فعال uninstall blockers"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -462,7 +462,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -470,7 +470,7 @@
                                 android:layout_weight="1"
                                 android:text="OTP &amp; USSD Hijack"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -480,13 +480,13 @@
                             android:layout_marginTop="4dp"
                             android:text="خیرtification &amp; SMS hooks"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginشروع="5dp"
+                        android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_cap_card"
                         android:orientation="vertical"
@@ -503,7 +503,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -511,7 +511,7 @@
                                 android:layout_weight="1"
                                 android:text="پنهان Icon برنامه‌ها"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -521,7 +521,7 @@
                             android:layout_marginTop="4dp"
                             android:text="Launcherless trojan check"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -552,7 +552,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -560,7 +560,7 @@
                                 android:layout_weight="1"
                                 android:text="Screen Mirroring"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -570,13 +570,13 @@
                             android:layout_marginTop="4dp"
                             android:text="فعال cast &amp; virtual displays"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginشروع="5dp"
+                        android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_cap_card"
                         android:orientation="vertical"
@@ -593,7 +593,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="● "
                                 android:textColor="@color/accent_green"
-                                android:textاندازه="10sp" />
+                                android:textSize="10sp" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -601,7 +601,7 @@
                                 android:layout_weight="1"
                                 android:text="Call &amp; NFC Audit"
                                 android:textColor="@color/text_primary"
-                                android:textاندازه="11.5sp"
+                                android:textSize="11.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -609,34 +609,34 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Relay fraud &amp; fake وی‌پی‌انs"
+                            android:text="Relay fraud &amp; fake VPNs"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="10.5sp" />
+                            android:textSize="10.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Live Clickable دستگاه Posture Strip (Auto-refreshed in onResume & DisplayListener) -->
+                <!-- Live Clickable Device Posture Strip (Auto-refreshed in onResume & DisplayListener) -->
                 <TextView
-                    android:id="@+id/tvامنیتPosture"
+                    android:id="@+id/tvSecurityPosture"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_cap_card"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemبازگشتground"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:paddingشروع="10dp"
+                    android:paddingStart="10dp"
                     android:paddingEnd="10dp"
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:text="Patch: در حال بررسی • USB Debug: در حال بررسی • Virtual Displays: در حال بررسی"
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="11sp" />
+                    android:textSize="11sp" />
 
-                <!-- امن Mode Removal Guide Button -->
+                <!-- Safe Mode Removal Guide Button -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnامنModeHome"
+                    android:id="@+id/btnSafeModeHome"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -644,29 +644,29 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="46dp"
-                    android:paddingشروع="12dp"
+                    android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:singleLine="false"
                     android:text="امن Mode تروجان Removal Guide"
-                    android:textهمهCaps="false"
+                    android:textAllCaps="false"
                     android:textColor="@color/text_primary"
-                    android:textاندازه="12.5sp"
+                    android:textSize="12.5sp"
                     app:cornerRadius="10dp"
                     app:strokeColor="@color/border_subtle" />
 
-                <!-- On-Demand GitHub به‌روزرسانی Check -->
+                <!-- On-Demand GitHub Update Check -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCheckبه‌روزرسانی‌ها"
+                    android:id="@+id/btnCheckUpdates" android:visibility="gone"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="match_parent"
                     android:layout_height="38dp"
                     android:layout_marginTop="4dp"
                     android:text="Check for به‌روزرسانی‌ها"
-                    android:textهمهCaps="false"
+                    android:textAllCaps="false"
                     android:textColor="@color/accent_cyan"
-                    android:textاندازه="12sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -676,7 +676,7 @@
                     android:gravity="center"
                     android:text="100% آفلاین • Zero Data Saved • F-Droid Compliant"
                     android:textColor="#64748B"
-                    android:textاندازه="11sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <!-- STATE 2: SCROLLABLE LIVE CMD TERMINAL CONSOLE -->
@@ -696,11 +696,11 @@
                     android:fontFamily="monospace"
                     android:text="● ● ●   LIVE FORENSIC CONSOLE (SCROLLABLE)"
                     android:textColor="@color/accent_cyan"
-                    android:textاندازه="11.5sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
-                    android:id="@+id/progressاسکن"
+                    android:id="@+id/progressScan"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="8dp"
@@ -709,14 +709,14 @@
                     android:progressTint="@color/accent_cyan" />
 
                 <TextView
-                    android:id="@+id/tvاسکنPhase"
+                    android:id="@+id/tvScanPhase"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
                     android:text="Preparing scan..."
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="12sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSkipVtWait"
@@ -731,7 +731,7 @@
                     android:paddingBottom="8dp"
                     android:text="SKIP VT WAIT &amp; SHOW RESULTS"
                     android:textColor="#FFB300"
-                    android:textاندازه="11.5sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:visibility="gone"
                     app:cornerRadius="8dp"
@@ -743,7 +743,7 @@
                     android:layout_height="340dp"
                     android:layout_marginTop="10dp"
                     android:fadeScrollbars="false"
-                    android:nestedScrollingفعال="true"
+                    android:nestedScrollingEnabled="true"
                     android:scrollbars="vertical">
 
                     <TextView
@@ -754,14 +754,14 @@
                         android:lineSpacingExtra="3dp"
                         android:paddingEnd="6dp"
                         android:textColor="@color/text_primary"
-                        android:textIsانتخابable="true"
-                        android:textاندازه="11.5sp" />
+                        android:textIsSelectable="true"
+                        android:textSize="11.5sp" />
                 </ScrollView>
             </LinearLayout>
 
             <!-- STATE 3: VERDICT & 4 INTERACTIVE TAPPABLE BOXES -->
             <LinearLayout
-                android:id="@+id/layoutنتایج"
+                android:id="@+id/layoutResults"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -780,9 +780,9 @@
                         android:id="@+id/tvVerdictTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="PHONE LOتأییدS SAFE"
+                        android:text="PHONE LOOKS SAFE"
                         android:textColor="#FFFFFF"
-                        android:textاندازه="20sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -792,40 +792,40 @@
                         android:layout_marginTop="6dp"
                         android:lineSpacingExtra="3dp"
                         android:textColor="#F1F5F9"
-                        android:textاندازه="13.5sp" />
+                        android:textSize="13.5sp" />
                 </LinearLayout>
 
-                <!-- Compact Clickable پایگاه امضای آفلاین خلاصه Card -->
+                <!-- Compact Clickable VirusTotal Summary Card -->
                 <LinearLayout
-                    android:id="@+id/cardVtخلاصه"
+                    android:id="@+id/cardVtSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_update_banner"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemبازگشتground"
+                    android:foreground="?attr/selectableItemBackground"
                     android:orientation="vertical"
                     android:padding="12dp"
                     android:visibility="gone">
 
                     <TextView
-                        android:id="@+id/tvVtخلاصهTitle"
+                        android:id="@+id/tvVtSummaryTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="پایگاه امضای آفلاین API v3"
                         android:textColor="@color/accent_cyan"
-                        android:textاندازه="12.5sp"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvVtخلاصهBody"
+                        android:id="@+id/tvVtSummaryBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
                         android:textColor="@color/text_secondary"
-                        android:textاندازه="11.5sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
 
                 <!-- 4 Tappable Stat Boxes -->
@@ -837,7 +837,7 @@
                     android:orientation="horizontal">
 
                     <LinearLayout
-                        android:id="@+id/boxStatبرنامه‌ها"
+                        android:id="@+id/boxStatApps"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
@@ -845,18 +845,18 @@
                         android:background="@drawable/bg_card"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?attr/selectableItemبازگشتground"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
 
                         <TextView
-                            android:id="@+id/tvStatبرنامه‌ها"
+                            android:id="@+id/tvStatApps"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
                             android:textColor="@color/text_primary"
-                            android:textاندازه="18sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -864,20 +864,20 @@
                             android:layout_height="wrap_content"
                             android:text="برنامه‌ها ↗"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="11sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/boxStatSideload"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginشروع="4dp"
+                        android:layout_marginStart="4dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?attr/selectableItemبازگشتground"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
@@ -888,7 +888,7 @@
                             android:layout_height="wrap_content"
                             android:text="0"
                             android:textColor="#FFAB00"
-                            android:textاندازه="18sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -896,20 +896,20 @@
                             android:layout_height="wrap_content"
                             android:text="Sideload"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="11sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/boxStatAcc"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginشروع="4dp"
+                        android:layout_marginStart="4dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?attr/selectableItemبازگشتground"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
@@ -920,7 +920,7 @@
                             android:layout_height="wrap_content"
                             android:text="0"
                             android:textColor="@color/accent_cyan"
-                            android:textاندازه="18sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -928,30 +928,30 @@
                             android:layout_height="wrap_content"
                             android:text="Access."
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="11sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/boxStatتهدیدها"
+                        android:id="@+id/boxStatThreats"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginشروع="4dp"
+                        android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_card_selected"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?attr/selectableItemبازگشتground"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
 
                         <TextView
-                            android:id="@+id/tvStatتهدیدها"
+                            android:id="@+id/tvStatThreats"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
                             android:textColor="#FF5252"
-                            android:textاندازه="18sp"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -959,7 +959,7 @@
                             android:layout_height="wrap_content"
                             android:text="تهدیدها"
                             android:textColor="@color/text_secondary"
-                            android:textاندازه="11sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -971,9 +971,9 @@
                     android:gravity="center"
                     android:text="Tap any box above to open تنظیمات or inspect its apps"
                     android:textColor="#64748B"
-                    android:textاندازه="11sp" />
+                    android:textSize="11sp" />
 
-                <!-- Log, کپی & اشتراک‌گذاری Row -->
+                <!-- Log, Copy & Share Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -987,48 +987,48 @@
                         android:layout_height="44dp"
                         android:layout_marginEnd="3dp"
                         android:layout_weight="1"
-                        android:paddingشروع="4dp"
+                        android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="SHOW CMD LOG"
                         android:textColor="@color/accent_cyan"
-                        android:textاندازه="10.5sp"
+                        android:textSize="10.5sp"
                         app:cornerRadius="10dp"
                         app:strokeColor="@color/border_subtle" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnکپیگزارش"
+                        android:id="@+id/btnCopyReport"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
-                        android:layout_marginشروع="3dp"
+                        android:layout_marginStart="3dp"
                         android:layout_marginEnd="3dp"
                         android:layout_weight="1"
-                        android:paddingشروع="4dp"
+                        android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="COPY REPORT"
                         android:textColor="@color/text_primary"
-                        android:textاندازه="10.5sp"
+                        android:textSize="10.5sp"
                         app:cornerRadius="10dp"
                         app:strokeColor="@color/border_subtle" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnاشتراک‌گذاریگزارش"
+                        android:id="@+id/btnShareReport"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
-                        android:layout_marginشروع="3dp"
+                        android:layout_marginStart="3dp"
                         android:layout_weight="0.85"
-                        android:paddingشروع="4dp"
+                        android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="SHARE"
                         android:textColor="@color/accent_green"
-                        android:textاندازه="10.5sp"
+                        android:textSize="10.5sp"
                         app:cornerRadius="10dp"
                         app:strokeColor="@color/border_subtle" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnامنModeنتایج"
+                    android:id="@+id/btnSafeModeResults"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1036,15 +1036,15 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="46dp"
-                    android:paddingشروع="12dp"
+                    android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:singleLine="false"
                     android:text="امن Mode Removal Guide (If حذف نصب Is مسدود کردنed)"
-                    android:textهمهCaps="false"
+                    android:textAllCaps="false"
                     android:textColor="@color/text_secondary"
-                    android:textاندازه="12sp"
+                    android:textSize="12sp"
                     app:cornerRadius="10dp"
                     app:strokeColor="@color/border_subtle" />
 
@@ -1056,7 +1056,7 @@
                     android:layout_marginBottom="8dp"
                     android:text="شناسایی شد تهدیدها"
                     android:textColor="@color/text_primary"
-                    android:textاندازه="15sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -1066,20 +1066,20 @@
                     android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnاسکنAgain"
+                    android:id="@+id/btnScanAgain"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="14dp"
                     android:text="SCAN AGAIN"
                     android:textColor="@color/bg_dark"
-                    android:textاندازه="14sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/accent_cyan"
                     app:cornerRadius="12dp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnحریم خصوصیPolicy"
+                android:id="@+id/btnPrivacyPolicy"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -1089,9 +1089,9 @@
                 android:insetBottom="0dp"
                 android:minHeight="44dp"
                 android:text="حریم خصوصی Policy"
-                android:textهمهCaps="false"
+                android:textAllCaps="false"
                 android:textColor="@color/text_secondary"
-                android:textاندازه="12sp"
+                android:textSize="12sp"
                 app:cornerRadius="10dp"
                 app:strokeColor="@color/border_subtle" />
 

@@ -12,7 +12,7 @@ import android.os.Looper
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.تنظیمات
+import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -28,26 +28,26 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnبازگشتPressedCallback
-import androidx.activity.result.contract.ActivityنتیجهContracts
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.برنامهCompatActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
-import kotlinx.coroutines.لغوlationException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.isفعال
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
-class MainActivity : برنامهCompatActivity() {
+class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val PREFS_NAME = "trojan_scanner_prefs"
@@ -59,7 +59,7 @@ class MainActivity : برنامهCompatActivity() {
             "https://github.com/hunter-pkg/Android-adb-تروجان-اسکنner/releases/latest"
     }
 
-    private enum class نتیجهTab {
+    private enum class ResultTab {
         SIDELOAD,
         ACCESSIBILITY,
         THREATS
@@ -69,35 +69,35 @@ class MainActivity : برنامهCompatActivity() {
     private lateinit var rootScroll: ScrollView
     private lateinit var rootContent: LinearLayout
 
-    private lateinit var tvنسخهBadge: TextView
-    private lateinit var layoutبه‌روزرسانیBanner: LinearLayout
-    private lateinit var tvبه‌روزرسانیBannerنسخه: TextView
-    private lateinit var tvبه‌روزرسانیBannerSubtitle: TextView
-    private lateinit var btnبه‌روزرسانیاطلاعات: ImageView
-    private lateinit var btnبه‌روزرسانیAction: MaterialButton
-    private lateinit var btnبه‌روزرسانیDismiss: ImageView
+    private lateinit var tvVersionBadge: TextView
+    private lateinit var layoutUpdateBanner: LinearLayout
+    private lateinit var tvUpdateBannerVersion: TextView
+    private lateinit var tvUpdateBannerSubtitle: TextView
+    private lateinit var btnUpdateInfo: ImageView
+    private lateinit var btnUpdateAction: MaterialButton
+    private lateinit var btnUpdateDismiss: ImageView
 
     private lateinit var cardSetup: View
     private lateinit var layoutVtBox: View
     private lateinit var cardTerminal: View
-    private lateinit var layoutنتایج: View
+    private lateinit var layoutResults: View
 
-    private lateinit var btnاسکنApk: MaterialButton
-    private lateinit var btnآفلایناسکن: MaterialButton
-    private lateinit var btnپایگاه امضای آفلایناسکن: MaterialButton
+    private lateinit var btnScanApk: MaterialButton
+    private lateinit var btnOfflineScan: MaterialButton
+    private lateinit var btnVirusTotalScan: MaterialButton
 
     private lateinit var etVtKey: EditText
     private lateinit var tvSavedKeyHint: TextView
     private lateinit var btnGetKeyHome: MaterialButton
-    private lateinit var btnچسباندنKey: MaterialButton
-    private lateinit var btnشروعVtاسکن: MaterialButton
+    private lateinit var btnPasteKey: MaterialButton
+    private lateinit var btnStartVtScan: MaterialButton
 
-    private lateinit var tvامنیتPosture: TextView
-    private lateinit var btnامنModeHome: MaterialButton
-    private lateinit var btnCheckبه‌روزرسانی‌ها: MaterialButton
+    private lateinit var tvSecurityPosture: TextView
+    private lateinit var btnSafeModeHome: MaterialButton
+    private lateinit var btnCheckUpdates: MaterialButton
 
-    private lateinit var progressاسکن: ProgressBar
-    private lateinit var tvاسکنPhase: TextView
+    private lateinit var progressScan: ProgressBar
+    private lateinit var tvScanPhase: TextView
     private lateinit var btnSkipVtWait: MaterialButton
     private lateinit var scrollTerminal: ScrollView
     private lateinit var tvTerminal: TextView
@@ -105,108 +105,108 @@ class MainActivity : برنامهCompatActivity() {
     private lateinit var cardVerdict: View
     private lateinit var tvVerdictTitle: TextView
     private lateinit var tvVerdictSubtitle: TextView
-    private lateinit var cardVtخلاصه: LinearLayout
-    private lateinit var tvVtخلاصهTitle: TextView
-    private lateinit var tvVtخلاصهBody: TextView
+    private lateinit var cardVtSummary: LinearLayout
+    private lateinit var tvVtSummaryTitle: TextView
+    private lateinit var tvVtSummaryBody: TextView
 
     private lateinit var layoutStatRow: LinearLayout
     private lateinit var tvStatHint: TextView
-    private lateinit var boxStatبرنامه‌ها: LinearLayout
+    private lateinit var boxStatApps: LinearLayout
     private lateinit var boxStatSideload: LinearLayout
     private lateinit var boxStatAcc: LinearLayout
-    private lateinit var boxStatتهدیدها: LinearLayout
+    private lateinit var boxStatThreats: LinearLayout
 
-    private lateinit var tvStatبرنامه‌ها: TextView
+    private lateinit var tvStatApps: TextView
     private lateinit var tvStatSideload: TextView
     private lateinit var tvStatAcc: TextView
-    private lateinit var tvStatتهدیدها: TextView
+    private lateinit var tvStatThreats: TextView
 
     private lateinit var tvFindingsHeader: TextView
     private lateinit var containerFindings: LinearLayout
     private lateinit var btnToggleLog: MaterialButton
-    private lateinit var btnکپیگزارش: MaterialButton
-    private lateinit var btnاشتراک‌گذاریگزارش: MaterialButton
-    private lateinit var btnامنModeنتایج: MaterialButton
-    private lateinit var btnاسکنAgain: MaterialButton
+    private lateinit var btnCopyReport: MaterialButton
+    private lateinit var btnShareReport: MaterialButton
+    private lateinit var btnSafeModeResults: MaterialButton
+    private lateinit var btnScanAgain: MaterialButton
 
     private val terminalBuilder = SpannableStringBuilder()
     private val plainLogLines = mutableListOf<String>()
     private val skipVtFlag = AtomicBoolean(false)
-    private var lastخلاصه: اسکنخلاصه? = null
-    private var activeTab: نتیجهTab = نتیجهTab.THREATS
+    private var lastSummary: ScanSummary? = null
+    private var activeTab: ResultTab = ResultTab.THREATS
     private var latestReleaseUrl: String = GITHUB_RELEASES_URL
     private var userScrolledLogUp: Boolean = false
-    private var lastPosture: دستگاهPosture? = null
+    private var lastPosture: DevicePosture? = null
     private var displayListenerRegistered: Boolean = false
-    private var activeاسکنJob: Job? = null
-    private var isدر حال اسکن: Boolean = false
+    private var activeScanJob: Job? = null
+    private var isScanning: Boolean = false
     private var scanSessionId: Int = 0
-    private var cancelاسکنDialog: AlertDialog? = null
-    private var latestبه‌روزرسانینتیجه: GitHubبه‌روزرسانینتیجه? = null
+    private var cancelScanDialog: AlertDialog? = null
+    private var latestUpdateResult: GitHubUpdateResult? = null
     private var updateBannerDismissed: Boolean = false
-    private var isدر حال بررسیبه‌روزرسانی‌ها: Boolean = false
+    private var isCheckingUpdates: Boolean = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
-            runOnUiThread { loadنسخهAndPosture() }
+            runOnUiThread { loadVersionAndPosture() }
         }
-        override fun onDisplayحذفd(displayId: Int) {
-            runOnUiThread { loadنسخهAndPosture() }
+        override fun onDisplayRemoved(displayId: Int) {
+            runOnUiThread { loadVersionAndPosture() }
         }
         override fun onDisplayChanged(displayId: Int) {
-            runOnUiThread { loadنسخهAndPosture() }
+            runOnUiThread { loadVersionAndPosture() }
         }
     }
 
-    private val apkپروندهPicker = registerForActivityنتیجه(
-        ActivityنتیجهContracts.باز کردنDocument()
+    private val apkFilePicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            startStandaloneApkاسکن(uri)
+            startStandaloneApkScan(uri)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.cardپایگاه امضای آفلاین).visibility = View.GONE
-        findViewById<View>(R.id.btnCheckبه‌روزرسانی‌ها).visibility = View.GONE
+        findViewById<View>(R.id.cardVirusTotal).visibility = View.GONE
+        findViewById<View>(R.id.btnCheckUpdates).visibility = View.GONE
 
         setupEdgeToEdgeInsets()
         bindViews()
         setupTerminalNestedScrolling()
-        loadنسخهAndPosture()
+        loadVersionAndPosture()
         loadSavedApiKey()
         setupClickListeners()
-        setupبازگشتNavigation()
+        setupBackNavigation()
         showSetupScreen()
     }
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
-        cancelاسکنDialog?.dismiss()
-        cancelاسکنDialog = null
-        activeاسکنJob?.cancel()
-        activeاسکنJob = null
+        cancelScanDialog?.dismiss()
+        cancelScanDialog = null
+        activeScanJob?.cancel()
+        activeScanJob = null
         super.onDestroy()
     }
 
     override fun onResume() {
         super.onResume()
-        loadنسخهAndPosture()
-        refreshنتایجForحذف نصبedبرنامه‌ها()
-        if (layoutنتایج.visibility == View.VISIBLE && lastخلاصه != null) {
-            mainHandler.postDelayed({ refreshنتایجForحذف نصبedبرنامه‌ها() }, 350L)
+        loadVersionAndPosture()
+        refreshResultsForUninstalledApps()
+        if (layoutResults.visibility == View.VISIBLE && lastSummary != null) {
+            mainHandler.postDelayed({ refreshResultsForUninstalledApps() }, 350L)
         }
         try {
             if (!displayListenerRegistered) {
-                val dm = getسیستمService(Context.DISPLAY_SERVICE) as? DisplayManager
+                val dm = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
                 dm?.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
                 displayListenerRegistered = true
             }
         } catch (_: Exception) {
-            // امن fallback
+            // Safe fallback
         }
     }
 
@@ -214,26 +214,26 @@ class MainActivity : برنامهCompatActivity() {
         super.onPause()
         try {
             if (displayListenerRegistered) {
-                val dm = getسیستمService(Context.DISPLAY_SERVICE) as? DisplayManager
+                val dm = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
                 dm?.unregisterDisplayListener(displayListener)
                 displayListenerRegistered = false
             }
         } catch (_: Exception) {
-            // امن fallback
+            // Safe fallback
         }
     }
 
     private fun setupEdgeToEdgeInsets() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isبرنامهearanceLightStatusBars = false
-            isبرنامهearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
 
         val outer = findViewById<View>(R.id.rootContainer)
         val extraTop = (8 * resources.displayMetrics.density).toInt()
         val extraBottom = (12 * resources.displayMetrics.density).toInt()
 
-        ViewCompat.setOnبرنامهlyWindowInsetsListener(outer) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(outer) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout() or
@@ -249,35 +249,35 @@ class MainActivity : برنامهCompatActivity() {
         rootScroll = findViewById(R.id.rootScroll)
         rootContent = findViewById(R.id.rootContent)
 
-        tvنسخهBadge = findViewById(R.id.tvنسخهBadge)
-        layoutبه‌روزرسانیBanner = findViewById(R.id.layoutبه‌روزرسانیBanner)
-        tvبه‌روزرسانیBannerنسخه = findViewById(R.id.tvبه‌روزرسانیBannerنسخه)
-        tvبه‌روزرسانیBannerSubtitle = findViewById(R.id.tvبه‌روزرسانیBannerSubtitle)
-        btnبه‌روزرسانیاطلاعات = findViewById(R.id.btnبه‌روزرسانیاطلاعات)
-        btnبه‌روزرسانیAction = findViewById(R.id.btnبه‌روزرسانیAction)
-        btnبه‌روزرسانیDismiss = findViewById(R.id.btnبه‌روزرسانیDismiss)
+        tvVersionBadge = findViewById(R.id.tvVersionBadge)
+        layoutUpdateBanner = findViewById(R.id.layoutUpdateBanner)
+        tvUpdateBannerVersion = findViewById(R.id.tvUpdateBannerVersion)
+        tvUpdateBannerSubtitle = findViewById(R.id.tvUpdateBannerSubtitle)
+        btnUpdateInfo = findViewById(R.id.btnUpdateInfo)
+        btnUpdateAction = findViewById(R.id.btnUpdateAction)
+        btnUpdateDismiss = findViewById(R.id.btnUpdateDismiss)
 
         cardSetup = findViewById(R.id.cardSetup)
         layoutVtBox = findViewById(R.id.layoutVtBox)
         cardTerminal = findViewById(R.id.cardTerminal)
-        layoutنتایج = findViewById(R.id.layoutنتایج)
+        layoutResults = findViewById(R.id.layoutResults)
 
-        btnاسکنApk = findViewById(R.id.btnاسکنApk)
-        btnآفلایناسکن = findViewById(R.id.btnآفلایناسکن)
-        btnپایگاه امضای آفلایناسکن = findViewById(R.id.btnپایگاه امضای آفلایناسکن)
+        btnScanApk = findViewById(R.id.btnScanApk)
+        btnOfflineScan = findViewById(R.id.btnOfflineScan)
+        btnVirusTotalScan = findViewById(R.id.btnVirusTotalScan)
 
         etVtKey = findViewById(R.id.etVtKey)
         tvSavedKeyHint = findViewById(R.id.tvSavedKeyHint)
         btnGetKeyHome = findViewById(R.id.btnGetKeyHome)
-        btnچسباندنKey = findViewById(R.id.btnچسباندنKey)
-        btnشروعVtاسکن = findViewById(R.id.btnشروعVtاسکن)
+        btnPasteKey = findViewById(R.id.btnPasteKey)
+        btnStartVtScan = findViewById(R.id.btnStartVtScan)
 
-        tvامنیتPosture = findViewById(R.id.tvامنیتPosture)
-        btnامنModeHome = findViewById(R.id.btnامنModeHome)
-        btnCheckبه‌روزرسانی‌ها = findViewById(R.id.btnCheckبه‌روزرسانی‌ها)
+        tvSecurityPosture = findViewById(R.id.tvSecurityPosture)
+        btnSafeModeHome = findViewById(R.id.btnSafeModeHome)
+        btnCheckUpdates = findViewById(R.id.btnCheckUpdates)
 
-        progressاسکن = findViewById(R.id.progressاسکن)
-        tvاسکنPhase = findViewById(R.id.tvاسکنPhase)
+        progressScan = findViewById(R.id.progressScan)
+        tvScanPhase = findViewById(R.id.tvScanPhase)
         btnSkipVtWait = findViewById(R.id.btnSkipVtWait)
         scrollTerminal = findViewById(R.id.scrollTerminal)
         tvTerminal = findViewById(R.id.tvTerminal)
@@ -285,29 +285,29 @@ class MainActivity : برنامهCompatActivity() {
         cardVerdict = findViewById(R.id.cardVerdict)
         tvVerdictTitle = findViewById(R.id.tvVerdictTitle)
         tvVerdictSubtitle = findViewById(R.id.tvVerdictSubtitle)
-        cardVtخلاصه = findViewById(R.id.cardVtخلاصه)
-        tvVtخلاصهTitle = findViewById(R.id.tvVtخلاصهTitle)
-        tvVtخلاصهBody = findViewById(R.id.tvVtخلاصهBody)
+        cardVtSummary = findViewById(R.id.cardVtSummary)
+        tvVtSummaryTitle = findViewById(R.id.tvVtSummaryTitle)
+        tvVtSummaryBody = findViewById(R.id.tvVtSummaryBody)
 
         layoutStatRow = findViewById(R.id.layoutStatRow)
         tvStatHint = findViewById(R.id.tvStatHint)
-        boxStatبرنامه‌ها = findViewById(R.id.boxStatبرنامه‌ها)
+        boxStatApps = findViewById(R.id.boxStatApps)
         boxStatSideload = findViewById(R.id.boxStatSideload)
         boxStatAcc = findViewById(R.id.boxStatAcc)
-        boxStatتهدیدها = findViewById(R.id.boxStatتهدیدها)
+        boxStatThreats = findViewById(R.id.boxStatThreats)
 
-        tvStatبرنامه‌ها = findViewById(R.id.tvStatبرنامه‌ها)
+        tvStatApps = findViewById(R.id.tvStatApps)
         tvStatSideload = findViewById(R.id.tvStatSideload)
         tvStatAcc = findViewById(R.id.tvStatAcc)
-        tvStatتهدیدها = findViewById(R.id.tvStatتهدیدها)
+        tvStatThreats = findViewById(R.id.tvStatThreats)
 
         tvFindingsHeader = findViewById(R.id.tvFindingsHeader)
         containerFindings = findViewById(R.id.containerFindings)
         btnToggleLog = findViewById(R.id.btnToggleLog)
-        btnکپیگزارش = findViewById(R.id.btnکپیگزارش)
-        btnاشتراک‌گذاریگزارش = findViewById(R.id.btnاشتراک‌گذاریگزارش)
-        btnامنModeنتایج = findViewById(R.id.btnامنModeنتایج)
-        btnاسکنAgain = findViewById(R.id.btnاسکنAgain)
+        btnCopyReport = findViewById(R.id.btnCopyReport)
+        btnShareReport = findViewById(R.id.btnShareReport)
+        btnSafeModeResults = findViewById(R.id.btnSafeModeResults)
+        btnScanAgain = findViewById(R.id.btnScanAgain)
     }
 
     @SuppressLint("ClickableViewدسترسی‌پذیری")
@@ -331,53 +331,53 @@ class MainActivity : برنامهCompatActivity() {
         }
     }
 
-    private fun getنصب‌شدهنسخهName(): String {
+    private fun getInstalledVersionName(): String {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                packageManager.getPackageاطلاعات(
+                packageManager.getPackageInfo(
                     packageName,
-                    android.content.pm.PackageManager.PackageاطلاعاتFlags.of(0L)
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0L)
                 ).versionName ?: "1.4.4"
             } else {
                 @Suppress("DEPRECATION")
-                packageManager.getPackageاطلاعات(packageName, 0).versionName ?: "1.4.4"
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "1.4.4"
             }
         } catch (_: Exception) {
             "1.4.4"
         }
     }
 
-    private fun loadنسخهAndPosture() {
-        val ver = getنصب‌شدهنسخهName()
-        tvنسخهBadge.text = "v$ver (نصب‌شده)"
+    private fun loadVersionAndPosture() {
+        val ver = getInstalledVersionName()
+        tvVersionBadge.text = "v$ver (نصب‌شده)"
 
-        val posture = اسکنnerموتور(this).collectدستگاهPosture()
+        val posture = ScannerEngine(this).collectDevicePosture()
         lastPosture = posture
         val adbText = when {
-            posture.adbفعال && posture.wifiAdbفعال -> "USB+WiFi On"
-            posture.adbفعال -> "On"
-            posture.wifiAdbفعال -> "WiFi On"
+            posture.adbEnabled && posture.wifiAdbEnabled -> "USB+WiFi On"
+            posture.adbEnabled -> "On"
+            posture.wifiAdbEnabled -> "WiFi On"
             else -> "Off"
         }
-        val dispText = if (posture.virtualDisplays.isخالی()) {
+        val dispText = if (posture.virtualDisplays.isEmpty()) {
             "هیچ‌کدام"
         } else {
             "${posture.virtualDisplays.size} فعال"
         }
-        tvامنیتPosture.text =
+        tvSecurityPosture.text =
             "Patch: ${posture.securityPatch} • USB Debug: $adbText • Virtual Displays: $dispText"
 
-        val hasAlert = posture.adbفعال || posture.wifiAdbفعال || posture.virtualDisplays.isخیرtخالی()
-        tvامنیتPosture.setTextColor(
+        val hasAlert = posture.adbEnabled || posture.wifiAdbEnabled || posture.virtualDisplays.isNotEmpty()
+        tvSecurityPosture.setTextColor(
             if (hasAlert) Color.parseColor("#FFAB00")
             else ContextCompat.getColor(this, R.color.text_secondary)
         )
     }
 
     private fun loadSavedApiKey() {
-        val prefs = getاشتراک‌گذاریdPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val saved = prefs.getString(KEY_VT_API, "").orخالی()
-        if (saved.isخیرtBlank()) {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_VT_API, "").orEmpty()
+        if (saved.isNotBlank()) {
             etVtKey.setText(saved)
             tvSavedKeyHint.visibility = View.VISIBLE
             tvSavedKeyHint.text = "Saved پایگاه امضای آفلاین کلید API loaded. Tap Save & اسکن to run."
@@ -387,23 +387,23 @@ class MainActivity : برنامهCompatActivity() {
     }
 
     private fun setupClickListeners() {
-        btnبه‌روزرسانیAction.setOnClickListener {
-            val targetUrl = latestبه‌روزرسانینتیجه?.apkدانلودUrl?.ifBlank { latestReleaseUrl } ?: latestReleaseUrl
+        btnUpdateAction.setOnClickListener {
+            val targetUrl = latestUpdateResult?.apkDownloadUrl?.ifBlank { latestReleaseUrl } ?: latestReleaseUrl
             openUrlInBrowser(targetUrl)
         }
 
-        btnبه‌روزرسانیاطلاعات.setOnClickListener {
-            showبه‌روزرسانیاطلاعاتDialog()
+        btnUpdateInfo.setOnClickListener {
+            showUpdateInfoDialog()
         }
 
-        btnبه‌روزرسانیDismiss.setOnClickListener {
+        btnUpdateDismiss.setOnClickListener {
             updateBannerDismissed = true
-            layoutبه‌روزرسانیBanner.visibility = View.GONE
+            layoutUpdateBanner.visibility = View.GONE
         }
 
-        btnاسکنApk.setOnClickListener {
+        btnScanApk.setOnClickListener {
             try {
-                apkپروندهPicker.launch(
+                apkFilePicker.launch(
                     arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*")
                 )
             } catch (_: Exception) {
@@ -411,13 +411,13 @@ class MainActivity : برنامهCompatActivity() {
             }
         }
 
-        btnآفلایناسکن.setOnClickListener {
-            startدستگاهاسکن(vtApiKey = null)
+        btnOfflineScan.setOnClickListener {
+            startDeviceScan(vtApiKey = null)
         }
 
         
 
-        findViewById<android.view.View>(R.id.btnحریم خصوصیPolicy).setOnClickListener {
+        findViewById<android.view.View>(R.id.btnPrivacyPolicy).setOnClickListener {
             openUrlInBrowser(PRIVACY_POLICY_URL)
         }
 
@@ -427,63 +427,63 @@ class MainActivity : برنامهCompatActivity() {
 
         
 
-        btnشروعVtاسکن.setOnClickListener {
+        btnStartVtScan.setOnClickListener {
             val key = etVtKey.text.toString().trim()
             if (key.length < 20) {
                 Toast.makeText(this, "چسباندن a valid پایگاه امضای آفلاین کلید API first.", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            getاشتراک‌گذاریdPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putString(KEY_VT_API, key)
                 .apply()
-            startدستگاهاسکن(vtApiKey = key)
+            startDeviceScan(vtApiKey = key)
         }
 
-        tvامنیتPosture.setOnClickListener {
+        tvSecurityPosture.setOnClickListener {
             showLivePostureDialog()
         }
 
-        btnامنModeHome.setOnClickListener {
-            showامنModeGuideDialog()
+        btnSafeModeHome.setOnClickListener {
+            showSafeModeGuideDialog()
         }
 
-        btnامنModeنتایج.setOnClickListener {
-            showامنModeGuideDialog()
+        btnSafeModeResults.setOnClickListener {
+            showSafeModeGuideDialog()
         }
 
         
 
         btnSkipVtWait.setOnClickListener {
             skipVtFlag.set(true)
-            btnSkipVtWait.isفعال = false
+            btnSkipVtWait.isEnabled = false
             btnSkipVtWait.text = "SKIPPING..."
         }
 
-        cardVtخلاصه.setOnClickListener {
+        cardVtSummary.setOnClickListener {
             if (cardTerminal.visibility != View.VISIBLE) {
                 cardTerminal.visibility = View.VISIBLE
                 btnToggleLog.text = "HIDE CMD LOG"
             }
         }
 
-        boxStatبرنامه‌ها.setOnClickListener {
-            openAndroidهمهبرنامه‌هاتنظیمات()
+        boxStatApps.setOnClickListener {
+            openAndroidAllAppsSettings()
         }
 
         boxStatSideload.setOnClickListener {
-            val summary = lastخلاصه ?: return@setOnClickListener
-            selectنتیجهTab(summary, نتیجهTab.SIDELOAD)
+            val summary = lastSummary ?: return@setOnClickListener
+            selectResultTab(summary, ResultTab.SIDELOAD)
         }
 
         boxStatAcc.setOnClickListener {
-            val summary = lastخلاصه ?: return@setOnClickListener
-            selectنتیجهTab(summary, نتیجهTab.ACCESSIBILITY)
+            val summary = lastSummary ?: return@setOnClickListener
+            selectResultTab(summary, ResultTab.ACCESSIBILITY)
         }
 
-        boxStatتهدیدها.setOnClickListener {
-            val summary = lastخلاصه ?: return@setOnClickListener
-            selectنتیجهTab(summary, نتیجهTab.THREATS)
+        boxStatThreats.setOnClickListener {
+            val summary = lastSummary ?: return@setOnClickListener
+            selectResultTab(summary, ResultTab.THREATS)
         }
 
         btnToggleLog.setOnClickListener {
@@ -496,29 +496,29 @@ class MainActivity : برنامهCompatActivity() {
             }
         }
 
-        btnکپیگزارش.setOnClickListener {
-            copyخلاصهToClipboard()
+        btnCopyReport.setOnClickListener {
+            copySummaryToClipboard()
         }
 
-        btnاشتراک‌گذاریگزارش.setOnClickListener {
-            shareخلاصهگزارش()
+        btnShareReport.setOnClickListener {
+            shareSummaryReport()
         }
 
-        btnاسکنAgain.setOnClickListener {
+        btnScanAgain.setOnClickListener {
             showSetupScreen()
         }
     }
 
     
 
-    private fun showبه‌روزرسانیاطلاعاتDialog() {
-        val res = latestبه‌روزرسانینتیجه ?: return
-        val titleText = if (res.apkاندازهLabel.isخیرtBlank()) {
+    private fun showUpdateInfoDialog() {
+        val res = latestUpdateResult ?: return
+        val titleText = if (res.apkSizeLabel.isNotBlank()) {
             "به‌روزرسانی ${res.latestنسخه} (${res.apkاندازهLabel})"
         } else {
             "به‌روزرسانی ${res.latestنسخه}"
         }
-        val notesپاک = res.releaseخیرtes
+        val notesClean = res.releaseNotes
             .replace(Regex("""(?m)^#+\s*"""), "")
             .replace("**", "")
             .trim()
@@ -528,9 +528,9 @@ class MainActivity : برنامهCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle(titleText)
-            .setMessage(notesپاک)
+            .setMessage(notesClean)
             .setPositiveButton("UPDATE") { _, _ ->
-                val targetUrl = res.apkدانلودUrl.ifBlank { res.releaseUrl }
+                val targetUrl = res.apkDownloadUrl.ifBlank { res.releaseUrl }
                 openUrlInBrowser(targetUrl)
             }
             .setNeutralButton("RELEASE PAGE") { _, _ ->
@@ -540,77 +540,77 @@ class MainActivity : برنامهCompatActivity() {
             .show()
     }
 
-    private fun isPackageنصب‌شده(pkgName: String): Boolean {
+    private fun isPackageInstalled(pkgName: String): Boolean {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                packageManager.getPackageاطلاعات(
+                packageManager.getPackageInfo(
                     pkgName,
-                    android.content.pm.PackageManager.PackageاطلاعاتFlags.of(0L)
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0L)
                 )
             } else {
                 @Suppress("DEPRECATION")
-                packageManager.getPackageاطلاعات(pkgName, 0)
+                packageManager.getPackageInfo(pkgName, 0)
             }
             true
-        } catch (_: android.content.pm.PackageManager.Nameخیرtیافت شدException) {
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
             false
         } catch (_: Exception) {
             true
         }
     }
 
-    private fun refreshنتایجForحذف نصبedبرنامه‌ها() {
-        val summary = lastخلاصه ?: return
-        if (summary.isStandaloneApkاسکن || layoutنتایج.visibility != View.VISIBLE) return
+    private fun refreshResultsForUninstalledApps() {
+        val summary = lastSummary ?: return
+        if (summary.isStandaloneApkScan || layoutResults.visibility != View.VISIBLE) return
 
         val trackedPackages = linkedSetOf<String>()
         summary.findings.forEach { trackedPackages.add(it.packageName) }
-        summary.sideloadedبرنامه‌ها.forEach { trackedPackages.add(it.packageName) }
-        summary.accessibilityبرنامه‌ها.forEach { trackedPackages.add(it.packageName) }
+        summary.sideloadedApps.forEach { trackedPackages.add(it.packageName) }
+        summary.accessibilityApps.forEach { trackedPackages.add(it.packageName) }
 
-        val removedPackages = trackedPackages.filterخیرt { isPackageنصب‌شده(it) }.toSet()
-        if (removedPackages.isخالی()) return
+        val removedPackages = trackedPackages.filterNot { isPackageInstalled(it) }.toSet()
+        if (removedPackages.isEmpty()) return
 
-        val newFindings = summary.findings.filterخیرt { removedPackages.contains(it.packageName) }
-        val newنصب‌شده از منبع خارجی = summary.sideloadedبرنامه‌ها.filterخیرt { removedPackages.contains(it.packageName) }
-        val newدسترسی‌پذیری = summary.accessibilityبرنامه‌ها.filterخیرt { removedPackages.contains(it.packageName) }
-        val newاسکنnedNames = summary.scannedکاربربرنامهNames.filterخیرt { entry ->
+        val newFindings = summary.findings.filterNot { removedPackages.contains(it.packageName) }
+        val newSideloaded = summary.sideloadedApps.filterNot { removedPackages.contains(it.packageName) }
+        val newAccessibility = summary.accessibilityApps.filterNot { removedPackages.contains(it.packageName) }
+        val newScannedNames = summary.scannedUserAppNames.filterNot { entry ->
             removedPackages.any { pkg -> entry.contains("($pkg)") }
         }
 
-        val removedAdminتعداد = (summary.findings + summary.sideloadedبرنامه‌ها + summary.accessibilityبرنامه‌ها)
+        val removedAdminCount = (summary.findings + summary.sideloadedApps + summary.accessibilityApps)
             .distinctBy { it.packageName }
-            .count { removedPackages.contains(it.packageName) && it.hasفعالدستگاهAdmin }
+            .count { removedPackages.contains(it.packageName) && it.hasActiveDeviceAdmin }
 
-        val newبحرانی = newFindings.count { it.riskLevel == خطرLevel.CRITICAL }
-        val newبالا = newFindings.count { it.riskLevel == خطرLevel.HIGH }
+        val newCritical = newFindings.count { it.riskLevel == RiskLevel.CRITICAL }
+        val newHigh = newFindings.count { it.riskLevel == RiskLevel.HIGH }
         val newOverall = when {
-            newبحرانی > 0 -> خطرLevel.CRITICAL
-            newبالا > 0 -> خطرLevel.HIGH
-            else -> خطرLevel.SAFE
+            newCritical > 0 -> RiskLevel.CRITICAL
+            newHigh > 0 -> RiskLevel.HIGH
+            else -> RiskLevel.SAFE
         }
-        val newمجموعبرنامه‌ها = (summary.totalکاربربرنامه‌ها - removedPackages.size)
-            .coerceAtLeast(newنصب‌شده از منبع خارجی.size)
+        val newTotalApps = (summary.totalUserApps - removedPackages.size)
+            .coerceAtLeast(newSideloaded.size)
 
-        val updatedخلاصه = summary.copy(
-            totalکاربربرنامه‌ها = newمجموعبرنامه‌ها,
-            sideloadedتعداد = newنصب‌شده از منبع خارجی.size,
-            activeدسترسی‌پذیریتعداد = newدسترسی‌پذیری.size,
-            activeدستگاهAdminتعداد = (summary.activeدستگاهAdminتعداد - removedAdminتعداد).coerceAtLeast(0),
-            criticalتعداد = newبحرانی,
-            highتعداد = newبالا,
+        val updatedSummary = summary.copy(
+            totalUserApps = newTotalApps,
+            sideloadedCount = newSideloaded.size,
+            activeAccessibilityCount = newAccessibility.size,
+            activeDeviceAdminCount = (summary.activeDeviceAdminCount - removedAdminCount).coerceAtLeast(0),
+            criticalCount = newCritical,
+            highCount = newHigh,
             overallVerdict = newOverall,
             findings = newFindings,
-            sideloadedبرنامه‌ها = newنصب‌شده از منبع خارجی,
-            accessibilityبرنامه‌ها = newدسترسی‌پذیری,
-            scannedکاربربرنامهNames = newاسکنnedNames
+            sideloadedApps = newSideloaded,
+            accessibilityApps = newAccessibility,
+            scannedUserAppNames = newScannedNames
         )
 
-        lastخلاصه = updatedخلاصه
+        lastSummary = updatedSummary
         val savedTab = activeTab
         val savedLogVisible = cardTerminal.visibility == View.VISIBLE
-        renderنتایج(
-            summary = updatedخلاصه,
+        renderResults(
+            summary = updatedSummary,
             targetTab = savedTab,
             scrollToTop = false,
             keepLogVisibility = savedLogVisible
@@ -625,12 +625,12 @@ class MainActivity : برنامهCompatActivity() {
     }
 
     private fun showLivePostureDialog() {
-        loadنسخهAndPosture()
-        val p = lastPosture ?: اسکنnerموتور(this).collectدستگاهPosture()
+        loadVersionAndPosture()
+        val p = lastPosture ?: ScannerEngine(this).collectDevicePosture()
         val patchStatus = if (p.patchOutdated) "Older than 6 months" else "Up to date"
-        val usbStatus = if (p.adbفعال) "ON (Turn off in Developer Options if not in use)" else "OFF"
-        val wifiStatus = if (p.wifiAdbفعال) "ON (Turn off in Developer Options if not in use)" else "OFF"
-        val displayStatus = if (p.virtualDisplays.isخالی()) {
+        val usbStatus = if (p.adbEnabled) "ON (Turn off in Developer Options if not in use)" else "OFF"
+        val wifiStatus = if (p.wifiAdbEnabled) "ON (Turn off in Developer Options if not in use)" else "OFF"
+        val displayStatus = if (p.virtualDisplays.isEmpty()) {
             "هیچ‌کدام detected"
         } else {
             p.virtualDisplays.joinToString("\n  • ", prefix = "\n  • ")
@@ -647,24 +647,24 @@ Live readings directly from your device:
         AlertDialog.Builder(this)
             .setTitle("Live دستگاه امنیت Posture")
             .setMessage(msg)
-            .setPositiveButton("تأیید", null)
+            .setPositiveButton("OK", null)
             .setNeutralButton("DEVELOPER OPTIONS") { _, _ ->
                 try {
-                    startActivity(Intent(تنظیمات.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
                 } catch (_: Exception) {
-                    openAndroidهمهبرنامه‌هاتنظیمات()
+                    openAndroidAllAppsSettings()
                 }
             }
             .show()
     }
 
-    private fun showامنModeGuideDialog() {
+    private fun showSafeModeGuideDialog() {
         val message = """
 If a banking trojan blocks you from tapping حذف نصب or closes تنظیمات automatically, restart into Android امن Mode:
 
 1. Hold the Power button (or Power + Volume Up on newer phones) until the power menu appears.
-2. Press and hold "Power off" or "Restart" on screen until "Reboot to safe mode" pops up, then tap تأیید.
-3. Wait for your phone to boot with "امن mode" shown in the bottom corner (all third party trojans are disabled here).
+2. Press and hold "Power off" or "Restart" on screen until "Reboot to safe mode" pops up, then tap OK.
+3. Wait for your phone to boot with "Safe mode" shown in the bottom corner (all third party trojans are disabled here).
 4. باز کردن تنظیمات > امنیت > دستگاه Admin برنامه‌ها and turn OFF any suspicious app.
 5. باز کردن تنظیمات > برنامه‌ها, find the suspicious app, and tap حذف نصب.
 6. Restart your phone normally to exit امن Mode.
@@ -675,7 +675,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             .setMessage(message)
             .setPositiveButton("GOT IT", null)
             .setNeutralButton("OPEN DEVICE ADMIN") { _, _ ->
-                openدستگاهAdminتنظیمات()
+                openDeviceAdminSettings()
             }
             .show()
     }
@@ -688,11 +688,11 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun openAndroidهمهبرنامه‌هاتنظیمات() {
+    private fun openAndroidAllAppsSettings() {
         val candidates = listOf(
-            Intent(تنظیمات.ACTION_APPLICATION_SETTINGS),
-            Intent(تنظیمات.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS),
-            Intent(تنظیمات.ACTION_SETTINGS)
+            Intent(Settings.ACTION_APPLICATION_SETTINGS),
+            Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS)
         )
         for (intent in candidates) {
             try {
@@ -704,11 +704,11 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun openدستگاهAdminتنظیمات() {
+    private fun openDeviceAdminSettings() {
         val candidates = listOf(
             Intent().setClassName("com.android.settings", "com.android.settings.دستگاهAdminتنظیمات"),
-            Intent(تنظیمات.ACTION_SECURITY_SETTINGS),
-            Intent(تنظیمات.ACTION_SETTINGS)
+            Intent(Settings.ACTION_SECURITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS)
         )
         for (intent in candidates) {
             try {
@@ -720,25 +720,25 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun openبرنامهاطلاعاتPage(packageName: String) {
+    private fun openAppInfoPage(packageName: String) {
         try {
-            val intent = Intent(تنظیمات.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.parse("package:$packageName")
             }
             startActivity(intent)
         } catch (_: Exception) {
-            openAndroidهمهبرنامه‌هاتنظیمات()
+            openAndroidAllAppsSettings()
         }
     }
 
-    private fun setupبازگشتNavigation() {
-        onبازگشتPressedDispatcher.addCallback(
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(
             this,
-            object : OnبازگشتPressedCallback(true) {
-                override fun handleOnبازگشتPressed() {
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
                     when {
-                        isدر حال اسکن -> showلغواسکنDialog()
-                        layoutنتایج.visibility == View.VISIBLE -> showSetupScreen()
+                        isScanning -> showCancelScanDialog()
+                        layoutResults.visibility == View.VISIBLE -> showSetupScreen()
                         cardTerminal.visibility == View.VISIBLE -> showSetupScreen()
                         layoutVtBox.visibility == View.VISIBLE -> {
                             layoutVtBox.visibility = View.GONE
@@ -750,127 +750,127 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         )
     }
 
-    private fun showلغواسکنDialog() {
-        if (cancelاسکنDialog?.isنمایشing == true) return
+    private fun showCancelScanDialog() {
+        if (cancelScanDialog?.isShowing == true) return
         val dialog = AlertDialog.Builder(this)
             .setTitle("لغو اسکن?")
             .setMessage("A scan is currently in progress. Do you want to cancel the scan and return to the home screen, or continue scanning?")
             .setPositiveButton("CANCEL SCAN") { _, _ ->
-                cancelفعالاسکنAndGoHome()
+                cancelActiveScanAndGoHome()
             }
             .setNegativeButton("CONTINUE SCANNING", null)
             .create()
         dialog.setOnDismissListener {
-            if (cancelاسکنDialog === dialog) {
-                cancelاسکنDialog = null
+            if (cancelScanDialog === dialog) {
+                cancelScanDialog = null
             }
         }
-        cancelاسکنDialog = dialog
+        cancelScanDialog = dialog
         dialog.show()
     }
 
-    private fun cancelفعالاسکنAndGoHome() {
+    private fun cancelActiveScanAndGoHome() {
         scanSessionId++
-        isدر حال اسکن = false
+        isScanning = false
         skipVtFlag.set(true)
-        activeاسکنJob?.cancel()
-        activeاسکنJob = null
-        cancelاسکنDialog?.dismiss()
-        cancelاسکنDialog = null
+        activeScanJob?.cancel()
+        activeScanJob = null
+        cancelScanDialog?.dismiss()
+        cancelScanDialog = null
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         btnSkipVtWait.visibility = View.GONE
         showSetupScreen()
     }
 
     private fun showSetupScreen() {
-        cancelاسکنDialog?.dismiss()
-        cancelاسکنDialog = null
+        cancelScanDialog?.dismiss()
+        cancelScanDialog = null
         rootContent.gravity = Gravity.TOP
         cardSetup.visibility = View.VISIBLE
         layoutVtBox.visibility = View.GONE
         cardTerminal.visibility = View.GONE
-        layoutنتایج.visibility = View.GONE
-        loadنسخهAndPosture()
+        layoutResults.visibility = View.GONE
+        loadVersionAndPosture()
         loadSavedApiKey()
         rootScroll.post { rootScroll.scrollTo(0, 0) }
     }
 
-    private fun prepareTerminalForاسکن(): Int {
-        activeاسکنJob?.cancel()
-        activeاسکنJob = null
-        cancelاسکنDialog?.dismiss()
-        cancelاسکنDialog = null
+    private fun prepareTerminalForScan(): Int {
+        activeScanJob?.cancel()
+        activeScanJob = null
+        cancelScanDialog?.dismiss()
+        cancelScanDialog = null
         val mySession = ++scanSessionId
-        isدر حال اسکن = true
+        isScanning = true
 
         terminalBuilder.clear()
         plainLogLines.clear()
         userScrolledLogUp = false
         skipVtFlag.set(false)
         tvTerminal.text = ""
-        progressاسکن.progress = 0
-        tvاسکنPhase.text = "Initializing scanner..."
+        progressScan.progress = 0
+        tvScanPhase.text = "Initializing scanner..."
         btnSkipVtWait.visibility = View.GONE
-        btnSkipVtWait.isفعال = true
+        btnSkipVtWait.isEnabled = true
         btnSkipVtWait.text = "SKIP VT WAIT & SHOW RESULTS"
 
         rootContent.gravity = Gravity.TOP
         cardSetup.visibility = View.GONE
-        layoutنتایج.visibility = View.GONE
+        layoutResults.visibility = View.GONE
         cardTerminal.visibility = View.VISIBLE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         return mySession
     }
 
-    private fun startدستگاهاسکن(vtApiKey: String?) {
-        val mySession = prepareTerminalForاسکن()
+    private fun startDeviceScan(vtApiKey: String?) {
+        val mySession = prepareTerminalForScan()
 
-        activeاسکنJob = lifecycleScope.launch {
+        activeScanJob = lifecycleScope.launch {
             try {
-                val engine = اسکنnerموتور(this@MainActivity)
+                val engine = ScannerEngine(this@MainActivity)
                 val summary = withContext(Dispatchers.IO) {
-                    engine.runFullاسکن(
+                    engine.runFullScan(
                         vtApiKey = vtApiKey,
                         skipVtFlag = skipVtFlag,
                         onLog = { line, colorHex ->
                             withContext(Dispatchers.Main) {
-                                if (scanSessionId == mySession && isدر حال اسکن) {
+                                if (scanSessionId == mySession && isScanning) {
                                     appendTerminalLine(line, colorHex)
                                 }
                             }
                         },
                         onProgress = { pct, phase ->
                             withContext(Dispatchers.Main) {
-                                if (scanSessionId == mySession && isدر حال اسکن) {
-                                    progressاسکن.progress = pct
-                                    tvاسکنPhase.text = phase
+                                if (scanSessionId == mySession && isScanning) {
+                                    progressScan.progress = pct
+                                    tvScanPhase.text = phase
                                 }
                             }
                         },
                         onVtWaitVisible = { visible ->
                             withContext(Dispatchers.Main) {
-                                if (scanSessionId == mySession && isدر حال اسکن) {
+                                if (scanSessionId == mySession && isScanning) {
                                     btnSkipVtWait.visibility = if (visible) View.VISIBLE else View.GONE
                                 }
                             }
                         }
                     )
                 }
-                if (isفعال && scanSessionId == mySession && isدر حال اسکن) {
-                    isدر حال اسکن = false
-                    cancelاسکنDialog?.dismiss()
-                    cancelاسکنDialog = null
-                    lastخلاصه = summary
-                    renderنتایج(summary)
+                if (isActive && scanSessionId == mySession && isScanning) {
+                    isScanning = false
+                    cancelScanDialog?.dismiss()
+                    cancelScanDialog = null
+                    lastSummary = summary
+                    renderResults(summary)
                 }
-            } catch (_: لغوlationException) {
-                // اسکن cancelled by user via بازگشت button
+            } catch (_: CancellationException) {
+                // Scan cancelled by user via Back button
             } finally {
                 if (scanSessionId == mySession) {
-                    isدر حال اسکن = false
-                    activeاسکنJob = null
-                    cancelاسکنDialog?.dismiss()
-                    cancelاسکنDialog = null
+                    isScanning = false
+                    activeScanJob = null
+                    cancelScanDialog?.dismiss()
+                    cancelScanDialog = null
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     btnSkipVtWait.visibility = View.GONE
                 }
@@ -878,52 +878,52 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun startStandaloneApkاسکن(apkUri: Uri) {
-        val mySession = prepareTerminalForاسکن()
-        val savedKey = getاشتراک‌گذاریdPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private fun startStandaloneApkScan(apkUri: Uri) {
+        val mySession = prepareTerminalForScan()
+        val savedKey = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_VT_API, "")
-            .orخالی()
+            .orEmpty()
             .takeIf { it.length >= 20 }
 
-        activeاسکنJob = lifecycleScope.launch {
+        activeScanJob = lifecycleScope.launch {
             try {
-                val engine = اسکنnerموتور(this@MainActivity)
+                val engine = ScannerEngine(this@MainActivity)
                 val summary = withContext(Dispatchers.IO) {
                     engine.scanStandaloneApk(
                         apkUri = apkUri,
                         vtApiKey = savedKey,
                         onLog = { line, colorHex ->
                             withContext(Dispatchers.Main) {
-                                if (scanSessionId == mySession && isدر حال اسکن) {
+                                if (scanSessionId == mySession && isScanning) {
                                     appendTerminalLine(line, colorHex)
                                 }
                             }
                         },
                         onProgress = { pct, phase ->
                             withContext(Dispatchers.Main) {
-                                if (scanSessionId == mySession && isدر حال اسکن) {
-                                    progressاسکن.progress = pct
-                                    tvاسکنPhase.text = phase
+                                if (scanSessionId == mySession && isScanning) {
+                                    progressScan.progress = pct
+                                    tvScanPhase.text = phase
                                 }
                             }
                         }
                     )
                 }
-                if (isفعال && scanSessionId == mySession && isدر حال اسکن) {
-                    isدر حال اسکن = false
-                    cancelاسکنDialog?.dismiss()
-                    cancelاسکنDialog = null
-                    lastخلاصه = summary
-                    renderنتایج(summary)
+                if (isActive && scanSessionId == mySession && isScanning) {
+                    isScanning = false
+                    cancelScanDialog?.dismiss()
+                    cancelScanDialog = null
+                    lastSummary = summary
+                    renderResults(summary)
                 }
-            } catch (_: لغوlationException) {
-                // اسکن cancelled by user via بازگشت button
+            } catch (_: CancellationException) {
+                // Scan cancelled by user via Back button
             } finally {
                 if (scanSessionId == mySession) {
-                    isدر حال اسکن = false
-                    activeاسکنJob = null
-                    cancelاسکنDialog?.dismiss()
-                    cancelاسکنDialog = null
+                    isScanning = false
+                    activeScanJob = null
+                    cancelScanDialog?.dismiss()
+                    cancelScanDialog = null
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
             }
@@ -953,9 +953,9 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun renderنتایج(
-        summary: اسکنخلاصه,
-        targetTab: نتیجهTab = نتیجهTab.THREATS,
+    private fun renderResults(
+        summary: ScanSummary,
+        targetTab: ResultTab = ResultTab.THREATS,
         scrollToTop: Boolean = true,
         keepLogVisibility: Boolean = false
     ) {
@@ -963,27 +963,27 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             cardTerminal.visibility = View.GONE
             btnToggleLog.text = "SHOW CMD LOG"
         }
-        layoutنتایج.visibility = View.VISIBLE
+        layoutResults.visibility = View.VISIBLE
 
-        if (summary.isStandaloneApkاسکن) {
+        if (summary.isStandaloneApkScan) {
             layoutStatRow.visibility = View.GONE
             tvStatHint.visibility = View.GONE
             when (summary.overallVerdict) {
-                خطرLevel.CRITICAL -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_critical)
+                RiskLevel.CRITICAL -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_critical)
                     tvVerdictTitle.text = "HIGH RISK: TROJAN APK DETECTED!"
                     tvVerdictSubtitle.text =
                         "Do NOT install this APK file. Strong banking trojan or dropper indicators were found."
                 }
-                خطرLevel.HIGH -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_high)
+                RiskLevel.HIGH -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_high)
                     tvVerdictTitle.text = "WARNING: SUSPICIOUS APK FILE"
                     tvVerdictSubtitle.text =
                         "مشکوک permissions or payload traits found. Only install if you fully trust the source."
                 }
-                خطرLevel.SAFE -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_safe)
-                    tvVerdictTitle.text = "APK LOتأییدS SAFE"
+                RiskLevel.SAFE -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_safe)
+                    tvVerdictTitle.text = "APK LOOKS SAFE"
                     tvVerdictSubtitle.text =
                         "خیر banking trojan markers, malformed manifests, or hidden dropper payloads detected in this APK."
                 }
@@ -992,80 +992,80 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             layoutStatRow.visibility = View.VISIBLE
             tvStatHint.visibility = View.VISIBLE
             when (summary.overallVerdict) {
-                خطرLevel.CRITICAL -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_critical)
+                RiskLevel.CRITICAL -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_critical)
                     tvVerdictTitle.text = "HIGH RISK: TROJAN DETECTED!"
                     tvVerdictSubtitle.text =
                         "Strong banking trojan or dropper signs found (${summary.criticalتعداد} critical). Inspect and uninstall flagged apps below."
                 }
-                خطرLevel.HIGH -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_high)
+                RiskLevel.HIGH -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_high)
                     tvVerdictTitle.text = "WARNING: SUSPICIOUS APP FOUND"
                     tvVerdictSubtitle.text =
                         "مشکوک permissions or dropper traits detected. Check the flagged apps below and uninstall any you do not recognize."
                 }
-                خطرLevel.SAFE -> {
-                    cardVerdict.setبازگشتgroundResource(R.drawable.bg_badge_safe)
-                    tvVerdictTitle.text = "PHONE LOتأییدS SAFE"
+                RiskLevel.SAFE -> {
+                    cardVerdict.setBackgroundResource(R.drawable.bg_badge_safe)
+                    tvVerdictTitle.text = "PHONE LOOKS SAFE"
                     tvVerdictSubtitle.text =
                         "خیر banking trojans, active دسترسی‌پذیری spyware hooks, or hidden dropper payloads found across ${summary.totalکاربربرنامه‌ها} user apps."
                 }
             }
         }
 
-        // Compact پایگاه امضای آفلاین خلاصه Card
-        if (summary.vtModeفعال) {
-            cardVtخلاصه.visibility = View.VISIBLE
+        // Compact VirusTotal Summary Card
+        if (summary.vtModeEnabled) {
+            cardVtSummary.visibility = View.VISIBLE
             val cleanCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious == 0 }
             val flaggedCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious > 0 }
             val notDbCnt = summary.vtRecords.count { it.httpCode == 404 }
-            tvVtخلاصهTitle.text = "پایگاه امضای آفلاین API v3 • ${summary.vtCheckedتعداد} Checked"
-            tvVtخلاصهBody.text =
+            tvVtSummaryTitle.text = "پایگاه امضای آفلاین API v3 • ${summary.vtCheckedتعداد} Checked"
+            tvVtSummaryBody.text =
                 "${summary.vtConnectionStatus}\nپاک: $cleanCnt • Flagged: $flaggedCnt • خیرt in DB: $notDbCnt (tap to view CMD log)"
         } else {
-            cardVtخلاصه.visibility = View.GONE
+            cardVtSummary.visibility = View.GONE
         }
 
-        tvStatبرنامه‌ها.text = summary.totalکاربربرنامه‌ها.toString()
-        tvStatSideload.text = summary.sideloadedتعداد.toString()
-        tvStatAcc.text = summary.activeدسترسی‌پذیریتعداد.toString()
-        tvStatتهدیدها.text = (summary.criticalتعداد + summary.highتعداد).toString()
+        tvStatApps.text = summary.totalUserApps.toString()
+        tvStatSideload.text = summary.sideloadedCount.toString()
+        tvStatAcc.text = summary.activeAccessibilityCount.toString()
+        tvStatThreats.text = (summary.criticalCount + summary.highCount).toString()
 
-        selectنتیجهTab(summary, targetTab)
+        selectResultTab(summary, targetTab)
         if (scrollToTop) {
             rootScroll.post { rootScroll.scrollTo(0, 0) }
         }
     }
 
-    private fun selectنتیجهTab(summary: اسکنخلاصه, tab: نتیجهTab) {
+    private fun selectResultTab(summary: ScanSummary, tab: ResultTab) {
         activeTab = tab
 
-        boxStatبرنامه‌ها.setبازگشتgroundResource(R.drawable.bg_card)
-        boxStatSideload.setبازگشتgroundResource(
-            if (tab == نتیجهTab.SIDELOAD) R.drawable.bg_card_selected else R.drawable.bg_card
+        boxStatApps.setBackgroundResource(R.drawable.bg_card)
+        boxStatSideload.setBackgroundResource(
+            if (tab == ResultTab.SIDELOAD) R.drawable.bg_card_selected else R.drawable.bg_card
         )
-        boxStatAcc.setبازگشتgroundResource(
-            if (tab == نتیجهTab.ACCESSIBILITY) R.drawable.bg_card_selected else R.drawable.bg_card
+        boxStatAcc.setBackgroundResource(
+            if (tab == ResultTab.ACCESSIBILITY) R.drawable.bg_card_selected else R.drawable.bg_card
         )
-        boxStatتهدیدها.setبازگشتgroundResource(
-            if (tab == نتیجهTab.THREATS) R.drawable.bg_card_selected else R.drawable.bg_card
+        boxStatThreats.setBackgroundResource(
+            if (tab == ResultTab.THREATS) R.drawable.bg_card_selected else R.drawable.bg_card
         )
 
-        val itemsToDisplay: List<برنامهFinding> = if (summary.isStandaloneApkاسکن) {
+        val itemsToDisplay: List<AppFinding> = if (summary.isStandaloneApkScan) {
             tvFindingsHeader.text = "APK Forensic جزئیات"
             summary.findings
         } else {
             when (tab) {
-                نتیجهTab.SIDELOAD -> {
+                ResultTab.SIDELOAD -> {
                     tvFindingsHeader.text = "نصب‌شده از منبع خارجی برنامه‌ها (${summary.sideloadedبرنامه‌ها.size})"
-                    summary.sideloadedبرنامه‌ها
+                    summary.sideloadedApps
                 }
-                نتیجهTab.ACCESSIBILITY -> {
+                ResultTab.ACCESSIBILITY -> {
                     tvFindingsHeader.text = "فعال دسترسی‌پذیری برنامه‌ها (${summary.accessibilityبرنامه‌ها.size})"
-                    summary.accessibilityبرنامه‌ها
+                    summary.accessibilityApps
                 }
-                نتیجهTab.THREATS -> {
-                    if (summary.findings.isخالی()) {
+                ResultTab.THREATS -> {
+                    if (summary.findings.isEmpty()) {
                         tvFindingsHeader.text = "0 threats found. Tap any box above to inspect apps."
                     } else {
                         tvFindingsHeader.text = "شناسایی شد تهدیدها (${summary.findings.size})"
@@ -1075,12 +1075,12 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             }
         }
 
-        containerFindings.removeهمهViews()
+        containerFindings.removeAllViews()
 
-        if (itemsToDisplay.isخالی()) {
-            if (tab == نتیجهTab.SIDELOAD) {
+        if (itemsToDisplay.isEmpty()) {
+            if (tab == ResultTab.SIDELOAD) {
                 tvFindingsHeader.text = "0 sideloaded apps found. همه user apps came from official stores."
-            } else if (tab == نتیجهTab.ACCESSIBILITY) {
+            } else if (tab == ResultTab.ACCESSIBILITY) {
                 tvFindingsHeader.text = "0 apps have دسترسی‌پذیری Service turned ON."
             }
             return
@@ -1094,60 +1094,60 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun bindFindingCard(card: View, finding: برنامهFinding) {
-        val tvBadge = card.findViewById<TextView>(R.id.tvخطرBadge)
-        val tvName = card.findViewById<TextView>(R.id.tvبرنامهName)
+    private fun bindFindingCard(card: View, finding: AppFinding) {
+        val tvBadge = card.findViewById<TextView>(R.id.tvRiskBadge)
+        val tvName = card.findViewById<TextView>(R.id.tvAppName)
         val tvPkg = card.findViewById<TextView>(R.id.tvPackageName)
         val tvInstaller = card.findViewById<TextView>(R.id.tvInstaller)
-        val tvدلایل = card.findViewById<TextView>(R.id.tvدلایل)
-        val tvVt = card.findViewById<TextView>(R.id.tvVtنتیجه)
-        val btnحذف نصب = card.findViewById<MaterialButton>(R.id.btnحذف نصب)
-        val btnدسترسی‌پذیری = card.findViewById<MaterialButton>(R.id.btnدسترسی‌پذیری)
-        val btnدستگاهAdmin = card.findViewById<MaterialButton>(R.id.btnدستگاهAdmin)
+        val tvReasons = card.findViewById<TextView>(R.id.tvReasons)
+        val tvVt = card.findViewById<TextView>(R.id.tvVtResult)
+        val btnUninstall = card.findViewById<MaterialButton>(R.id.btnUninstall)
+        val btnAccessibility = card.findViewById<MaterialButton>(R.id.btnAccessibility)
+        val btnDeviceAdmin = card.findViewById<MaterialButton>(R.id.btnDeviceAdmin)
         val btnViewVt = card.findViewById<MaterialButton>(R.id.btnViewVt)
-        val btnکپیهش = card.findViewById<MaterialButton>(R.id.btnکپیهش)
+        val btnCopyHash = card.findViewById<MaterialButton>(R.id.btnCopyHash)
 
         tvName.text = finding.appName
         tvPkg.text = finding.packageName
         tvInstaller.text = "Source: ${finding.installerLabel}"
 
         when (finding.badgeType) {
-            برنامهBadgeType.TROJAN_RISK -> {
+            AppBadgeType.TROJAN_RISK -> {
                 tvBadge.text = "TROJAN RISK"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_critical)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_critical)
             }
-            برنامهBadgeType.SUSPICIOUS -> {
+            AppBadgeType.SUSPICIOUS -> {
                 tvBadge.text = "SUSPICIOUS"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_high)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_high)
             }
-            برنامهBadgeType.TRUSTED_MOD -> {
+            AppBadgeType.TRUSTED_MOD -> {
                 tvBadge.text = "TRUSTED"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_safe)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_safe)
             }
-            برنامهBadgeType.SIDELOADED -> {
+            AppBadgeType.SIDELOADED -> {
                 tvBadge.text = "SIDELOADED"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_neutral)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_neutral)
             }
-            برنامهBadgeType.ACCESSIBILITY_ACTIVE -> {
+            AppBadgeType.ACCESSIBILITY_ACTIVE -> {
                 tvBadge.text = "ACCESS. ON"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_high)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_high)
             }
-            برنامهBadgeType.DEVICE_ADMIN_ACTIVE -> {
+            AppBadgeType.DEVICE_ADMIN_ACTIVE -> {
                 tvBadge.text = "ADMIN ON"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_high)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_high)
             }
-            برنامهBadgeType.APK_FILE -> {
+            AppBadgeType.APK_FILE -> {
                 tvBadge.text = "APK SAFE"
-                tvBadge.setبازگشتgroundResource(R.drawable.bg_badge_safe)
+                tvBadge.setBackgroundResource(R.drawable.bg_badge_safe)
             }
         }
 
-        tvدلایل.text = finding.reasons.joinToString("\n") { "• $it" }
+        tvReasons.text = finding.reasons.joinToString("\n") { "• $it" }
 
-        if (!finding.vtخلاصه.isNullOrBlank()) {
+        if (!finding.vtSummary.isNullOrBlank()) {
             tvVt.visibility = View.VISIBLE
             tvVt.text = "پایگاه امضای آفلاین: ${finding.vtخلاصه}"
-            val colorRes = if (finding.vtخلاصه.startsWith("MALICIOUS")) {
+            val colorRes = if (finding.vtSummary.startsWith("MALICIOUS")) {
                 R.color.risk_critical
             } else {
                 R.color.accent_cyan
@@ -1158,67 +1158,67 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
 
         if (finding.isStandaloneApk) {
-            btnحذف نصب.visibility = View.GONE
+            btnUninstall.visibility = View.GONE
         } else {
-            btnحذف نصب.visibility = View.VISIBLE
-            btnحذف نصب.setOnClickListener {
-                openبرنامهاطلاعاتPage(finding.packageName)
+            btnUninstall.visibility = View.VISIBLE
+            btnUninstall.setOnClickListener {
+                openAppInfoPage(finding.packageName)
             }
         }
 
-        if (finding.hasفعالدسترسی‌پذیری) {
-            btnدسترسی‌پذیری.visibility = View.VISIBLE
-            btnدسترسی‌پذیری.setOnClickListener {
-                startActivity(Intent(تنظیمات.ACTION_ACCESSIBILITY_SETTINGS))
+        if (finding.hasActiveAccessibility) {
+            btnAccessibility.visibility = View.VISIBLE
+            btnAccessibility.setOnClickListener {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
         } else {
-            btnدسترسی‌پذیری.visibility = View.GONE
+            btnAccessibility.visibility = View.GONE
         }
 
-        if (finding.hasفعالدستگاهAdmin || (finding.declaresدستگاهAdmin && finding.riskLevel != خطرLevel.SAFE)) {
-            btnدستگاهAdmin.visibility = View.VISIBLE
-            btnدستگاهAdmin.setOnClickListener {
-                openدستگاهAdminتنظیمات()
+        if (finding.hasActiveDeviceAdmin || (finding.declaresDeviceAdmin && finding.riskLevel != RiskLevel.SAFE)) {
+            btnDeviceAdmin.visibility = View.VISIBLE
+            btnDeviceAdmin.setOnClickListener {
+                openDeviceAdminSettings()
             }
         } else {
-            btnدستگاهAdmin.visibility = View.GONE
+            btnDeviceAdmin.visibility = View.GONE
         }
 
-        if (finding.sha256.isخیرtBlank()) {
+        if (finding.sha256.isNotBlank()) {
             btnViewVt.visibility = View.VISIBLE
-            btnکپیهش.visibility = View.VISIBLE
+            btnCopyHash.visibility = View.VISIBLE
             btnViewVt.setOnClickListener {
                 openUrlInBrowser("https://www.virustotal.com/gui/file/${finding.sha256}")
             }
-            btnکپیهش.setOnClickListener {
-                val cb = getسیستمService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            btnCopyHash.setOnClickListener {
+                val cb = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 cb?.setPrimaryClip(ClipData.newPlainText("APK SHA256", finding.sha256))
                 Toast.makeText(this, "SHA256 copied!", Toast.LENGTH_SHORT).show()
             }
         } else {
             btnViewVt.visibility = View.GONE
-            btnکپیهش.visibility = View.GONE
+            btnCopyHash.visibility = View.GONE
         }
     }
 
-    private fun buildFullگزارشText(summary: اسکنخلاصه): String {
-        val ver = getنصب‌شدهنسخهName()
+    private fun buildFullReportText(summary: ScanSummary): String {
+        val ver = getInstalledVersionName()
         return buildString {
             appendLine("=== علی‌گارد v$ver Full گزارش ===")
             appendLine("دستگاه: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})")
             appendLine("امنیت Patch: ${summary.posture.securityPatch} | USB Debug: ${if (summary.posture.adbفعال) "ON" else "OFF"} | WiFi Debug: ${if (summary.posture.wifiAdbفعال) "ON" else "OFF"}")
             appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isخالی()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
             appendLine("Verdict: ${summary.overallVerdict.name} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
-            if (!summary.isStandaloneApkاسکن) {
+            if (!summary.isStandaloneApkScan) {
                 appendLine("کاربر برنامه‌ها: ${summary.totalکاربربرنامه‌ها} | OEM Preloads Skipped: ${summary.oemSkippedتعداد} | نصب‌شده از منبع خارجی: ${summary.sideloadedتعداد} | تهدیدها: ${summary.findings.size}")
-                appendLine("فعال دسترسی‌پذیری: ${summary.activeدسترسی‌پذیریتعداد} | فعال کاربر Admins: ${summary.activeدستگاهAdminتعداد} | وی‌پی‌ان فعال: ${if (summary.vpnفعال) "YES" else "NO"}")
+                appendLine("فعال دسترسی‌پذیری: ${summary.activeدسترسی‌پذیریتعداد} | فعال کاربر Admins: ${summary.activeدستگاهAdminتعداد} | VPN فعال: ${if (summary.vpnفعال) "YES" else "NO"}")
             }
             appendLine("پایگاه امضای آفلاین API: ${summary.vtConnectionStatus}")
             appendLine()
 
-            if (summary.vtModeفعال) {
+            if (summary.vtModeEnabled) {
                 appendLine("=== پایگاه امضای آفلاین API v3 Lookup جزئیات ===")
-                if (summary.vtRecords.isخالی()) {
+                if (summary.vtRecords.isEmpty()) {
                     appendLine("خیر lookups performed.")
                 } else {
                     for (rec in summary.vtRecords) {
@@ -1226,7 +1226,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                         appendLine("  Status : ${rec.statusLabel}")
                         appendLine("  SHA256 : ${rec.sha256}")
                         appendLine("  جزئیات: ${rec.detailMessage}")
-                        if (rec.flaggedارائه‌دهندهs.isخیرtخالی()) {
+                        if (rec.flaggedVendors.isNotEmpty()) {
                             appendLine("  ارائه‌دهندهs: ${rec.flaggedارائه‌دهندهs.joinToString(", ")}")
                         }
                     }
@@ -1235,33 +1235,33 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             }
 
             appendLine("=== شناسایی شد تهدیدها (${summary.findings.size}) ===")
-            if (summary.findings.isخالی()) {
+            if (summary.findings.isEmpty()) {
                 appendLine("خیر trojans or droppers found.")
             } else {
                 for (f in summary.findings) {
                     appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | امتیاز: ${f.riskامتیاز}")
                     appendLine("  Source: ${f.installerLabel}")
-                    if (f.sha256.isخیرtBlank()) appendLine("  SHA256: ${f.sha256}")
+                    if (f.sha256.isNotBlank()) appendLine("  SHA256: ${f.sha256}")
                     f.reasons.forEach { appendLine("  * $it") }
-                    if (!f.vtخلاصه.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtخلاصه}")
+                    if (!f.vtSummary.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtخلاصه}")
                 }
             }
             appendLine()
 
-            if (!summary.isStandaloneApkاسکن) {
+            if (!summary.isStandaloneApkScan) {
                 appendLine("=== نصب‌شده از منبع خارجی برنامه‌ها Inspected (${summary.sideloadedبرنامه‌ها.size}) ===")
-                if (summary.sideloadedبرنامه‌ها.isخالی()) {
+                if (summary.sideloadedApps.isEmpty()) {
                     appendLine("هیچ‌کدام.")
                 } else {
-                    for (s in summary.sideloadedبرنامه‌ها) {
-                        val vtPart = if (!s.vtخلاصه.isNullOrBlank()) " | VT: ${s.vtخلاصه}" else ""
+                    for (s in summary.sideloadedApps) {
+                        val vtPart = if (!s.vtSummary.isNullOrBlank()) " | VT: ${s.vtخلاصه}" else ""
                         appendLine("* ${s.appName} (${s.packageName}) | ${s.installerLabel} | ${s.badgeType.name}$vtPart")
                     }
                 }
                 appendLine()
 
                 appendLine("=== همه کاربر برنامه‌ها Audited (${summary.scannedکاربربرنامهNames.size}) ===")
-                for (u in summary.scannedکاربربرنامهNames) {
+                for (u in summary.scannedUserAppNames) {
                     appendLine("* $u")
                 }
                 appendLine()
@@ -1274,17 +1274,17 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         }
     }
 
-    private fun copyخلاصهToClipboard() {
-        val summary = lastخلاصه ?: return
-        val report = buildFullگزارشText(summary)
-        val clipboard = getسیستمService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    private fun copySummaryToClipboard() {
+        val summary = lastSummary ?: return
+        val report = buildFullReportText(summary)
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("تروجان اسکن گزارش", report))
         Toast.makeText(this, "Full scan report copied to clipboard!", Toast.LENGTH_SHORT).show()
     }
 
-    private fun shareخلاصهگزارش() {
-        val summary = lastخلاصه ?: return
-        val report = buildFullگزارشText(summary)
+    private fun shareSummaryReport() {
+        val summary = lastSummary ?: return
+        val report = buildFullReportText(summary)
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "علی‌گارد گزارش")
