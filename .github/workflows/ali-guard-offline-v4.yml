@@ -1,0 +1,61 @@
+name: Ali Guard Offline Persian APK v4
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ali-guard-offline-v4.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Restore upstream app then patch Persian offline v4
+        run: |
+          git remote add upstream https://github.com/hunter-pkg/Android-adb-Trojan-Scanner.git || true
+          git fetch --depth=1 upstream main
+          git checkout FETCH_HEAD -- android-app
+          cat > /tmp/fix.py <<'PY'
+          import re, pathlib
+          text=pathlib.Path('.github/workflows/ali-guard-offline-v2.yml').read_text(encoding='utf-8')
+          script=text.split("<<'PY'\n",Hoy1)[1].split("\n          PY\n",1)[0] if False else text.split("<<'PY'\n",1)[1].split("\n          PY\n",1)[0]
+          script='\n'.join(line[10:] if line.startswith('          ') else line for line in script.splitlines())
+          NL=chr(10)
+          new_tr=NL.join(['def tr_kt(t,multi=False):','    def repl(m):','        s=m.group(0)[1:-1]',"        if '://' in s or re.fullmatch(r'[a-z0-9_.\\-/]+',s): return m.group(0)","        parts=re.split(r'(\\$\\{[^}]*\\}|\\$[A-Za-z_][A-Za-z0-9_]*)',s)",'        return chr(34)+chr(39).join([]) if False else chr(34)+"".join(p if p.startswith(chr(36)) else tr(p,multi) for p in parts)+chr(34)',"    return re.sub(r'\"(?:\\\\.|[^\"\\\\])*\"',repl,t)",''])
+          script=re.sub(r'def tr_kt\(t,multi=False\):\n.*\n',new_tr,script,count=1)
+          extra=NL.join(["for marker in ['private fun checkForUpdates','private fun showUpdateInfoDialog','fun showUpdateInfoDialog']:",'            t=remove_block(t,marker)',"        for b in ['btnUpdateAction','btnUpdateInfo','btnUpdateDismiss']:",'            t=remove_block(t,b+chr(39)+chr(46)+"setOnClickListener"+chr(39))',"        t=re.sub(r'.*(GitHubUpdate|latestUpdateResult|latestReleaseUrl|VT_API_URL|PRIVACY_POLICY_URL|GITHUB_RELEASES_URL|showUpdateInfoDialog).*\\n','',t)"])
+          script=script.replace("t=remove_block(t,'private fun checkForUpdates')",extra)
+          pathlib.Path('/tmp/patch.py').write_text(script,encoding='utf-8')
+          compile(script,'patch.py','exec')
+          print('fix applied')
+          PY
+          python3 /tmp/fix.py
+          python3 /tmp/patch.py
+          grep -RInE 'VirusTotal|GitHubUpdateChecker|checkForUpdates|android.permission.INTERNET|HttpURLConnection' android-app/app/src/main || true
+      - name: Commit patched source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A android-app
+          git diff --cached --quiet || git commit -m 'Ali Guard 1.0: Persian UI, fully offline, offline signature database'
+          git push || true
+      - name: Build release APK
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle -p android-app assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ali-guard-1.0-apk
+          path: android-app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
