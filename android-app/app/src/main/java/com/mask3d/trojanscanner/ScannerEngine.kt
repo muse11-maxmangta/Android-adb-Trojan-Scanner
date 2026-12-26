@@ -78,7 +78,7 @@ class ScannerEngine(private val context: Context) {
             "/system/",
             "/system_ext/",
             "/product/",
-            "/فروشنده/",
+            "/vendor/",
             "/odm/",
             "/apex/",
             "/oem/",
@@ -303,8 +303,8 @@ class ScannerEngine(private val context: Context) {
             LureRule("reward point", emptyList()),
             LureRule("card protection", emptyList()),
             LureRule("cpp plan", emptyList()),
-            LureRule("کارت محدودیت", emptyList()),
-            LureRule("کارت activation", emptyList()),
+            LureRule("card limit", emptyList()),
+            LureRule("card activation", emptyList()),
             LureRule("customer care", emptyList()),
             LureRule("customer support", emptyList()),
             // Government & Welfare lures
@@ -481,7 +481,7 @@ class ScannerEngine(private val context: Context) {
         onLog("[مرحله ۱/4] دستگاه posture, virtual displays & سازنده system keys...", "#00E5FF")
         val patchCol = if (posture.patchOutdated) "#FFAB00" else "#00E676"
         val patchNote = if (posture.patchOutdated) " (older than 6 months)" else " (up to تاریخ)"
-        onLog("  > امنیت Patch Level  : ${posture.securityPatch}$patchنهte", patchCol)
+        onLog("  > امنیت Patch Level  : ${posture.securityPatch}$patchNote", patchCol)
         val debugLabel = when {
             posture.adbEnabled && posture.wifiAdbEnabled -> "USB + Wireless ADB ENABLED (turn off if unused)"
             posture.adbEnabled -> "USB Debugging ENABLED (turn off if unused)"
@@ -493,7 +493,7 @@ class ScannerEngine(private val context: Context) {
             if (posture.adbEnabled || posture.wifiAdbEnabled) "#FFAB00" else "#00E676"
         )
         if (posture.virtualDisplays.isEmpty()) {
-            onLog("  > فعال Mirror / Cast  : نهne شناسایی شد", "#00E676")
+            onLog("  > فعال Mirror / Cast  : هیچکدام شناسایی شد", "#00E676")
         } else {
             onLog(
                 "  [i] فعال non-default display شناسایی شد: ${posture.virtualDisplays.joinToString(", ")}",
@@ -744,7 +744,7 @@ class ScannerEngine(private val context: Context) {
             if (apkForensics.embeddedApkName != null) {
                 isTrustedOrPatched = false
                 score += 85
-                reasons.add("پنهان مرحله ۲ APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل ${apkبررسی امنیتیs.embeddedApkName}")
+                reasons.add("پنهان مرحله ۲ APK بار مخفی (AndroidManifest + classes.dex) پنهان‌شده داخل ${apkForensics.embeddedApkName}")
             }
 
             if (apkForensics.foundTelegramBotC2 && (hasSmsRead || declaresAccService || hasActiveAcc || declaresNotifListener)) {
@@ -782,7 +782,7 @@ class ScannerEngine(private val context: Context) {
                     (hasInstallPerm || declaresAccService || hasActiveAcc || declaresDeviceAdmin || hasSmsRead || isLauncherless || lureWarning != null)
                 ) {
                     score += 55
-                    reasons.add("پنهان‌شده رمزگذاری‌شده بار مخفی نشان می‌دهد to be an عکس (${apkبررسی امنیتیs.disguisedImageDetail}) همراه با حساس دسترسی‌ها")
+                    reasons.add("پنهان‌شده رمزگذاری‌شده بار مخفی نشان می‌دهد to be an عکس (${apkForensics.disguisedImageDetail}) همراه با حساس دسترسی‌ها")
                 }
 
                 // Kill-Chain 1: Scam Lure Impersonation + Dangerous Capability
@@ -875,7 +875,7 @@ class ScannerEngine(private val context: Context) {
                         }
                         if (hasSmsSend) {
                             score += 10
-                            reasons.add("همچنین می‌خواهد SEND_پیامک (بی‌صدا OTP توانایی فرستادن)")
+                            reasons.add("همچنین می‌خواهد SEND_SMS (بی‌صدا OTP توانایی فرستادن)")
                         }
                         if (declaresAccService || declaresDeviceAdmin) {
                             score += 15
@@ -966,13 +966,13 @@ class ScannerEngine(private val context: Context) {
 
             auditedMap[pkgName] = item
 
-            val partsNote = "DEX:${apkبررسی امنیتیs.dexCount}, Assets:${apkبررسی امنیتیs.assetsChecked}"
+            val partsNote = "DEX:${apkForensics.dexCount}, Assets:${apkForensics.assetsChecked}"
             if (level != RiskLevel.SAFE) {
                 val color = if (level == RiskLevel.CRITICAL) "#FF5252" else "#FF7043"
-                onLog("  [${level.name}] $appName ($pkgName) | امتیاز: $score | $partsنهte", color)
+                onLog("  [${level.name}] $appName ($pkgName) | امتیاز: $score | $partsNote", color)
             } else {
                 val statusTag = if (isTrustedOrPatched) "CLEAN/TRUSTED" else "CLEAN"
-                onLog("  [$statusTag] $appName ($pkgName) | $partsنهte", "#94A3B8")
+                onLog("  [$statusTag] $appName ($pkgName) | $partsNote", "#94A3B8")
             }
 
             if (vtEnabled && sha256.isNotEmpty()) {
@@ -1007,7 +1007,7 @@ class ScannerEngine(private val context: Context) {
         if (vpnActive) {
             onLog("  [i] VPN فعال پیدا شد. مطمئن شوید خودتان آن را روشن کرده‌اید.", "#FFAB00")
         } else {
-            onLog("  > تونل VPN فعال : نهne شناسایی شد", "#00E676")
+            onLog("  > تونل VPN فعال : هیچکدام شناسایی شد", "#00E676")
         }
 
         val vtRecords = mutableListOf<VtCheckRecord>()
@@ -1106,12 +1106,12 @@ class ScannerEngine(private val context: Context) {
 
                             if (vt.malicious >= 3) {
                                 updatedScore += 90
-                                updatedReasons.add(0, "پایگاه امضا بدافزار تأیید شد: ${vt.malicious}/${vt.totalموتورها} security موتور علامت‌خورده it")
-                                summaryText = "MALICIOUS (${vt.malicious}/${vt.totalموتورها} موتور)"
+                                updatedReasons.add(0, "پایگاه امضا بدافزار تأیید شد: ${vt.malicious}/${vt.totalEngines} security موتور علامت‌خورده it")
+                                summaryText = "MALICIOUS (${vt.malicious}/${vt.totalEngines} موتور)"
                             } else if (vt.malicious in 1..2) {
-                                summaryText = "نشانه ضعیف و نامطمئن (${vt.malicious}/${vt.totalموتورها} موتور, نه counted as تروجان)"
+                                summaryText = "نشانه ضعیف و نامطمئن (${vt.malicious}/${vt.totalEngines} موتور, نه counted as تروجان)"
                             } else {
-                                summaryText = "در پایگاه امضا سالم است (0/${vt.totalموتورها} موتور)"
+                                summaryText = "در پایگاه امضا سالم است (0/${vt.totalEngines} موتور)"
                             }
 
                             val newLevel = when {
@@ -1373,7 +1373,7 @@ class ScannerEngine(private val context: Context) {
 
         val sizeMb = String.format(Locale.US, "%.2f", fileSizeBytes / (1024.0 * 1024.0))
         onLog("  > Size   : $sizeMb MB", "#E2E8F0")
-        onLog("  > SHA256 : ${if (sha256.isنهtEmpty()) sha256 else "Unavailable"}", "#94A3B8")
+        onLog("  > SHA256 : ${if (sha256.isNotEmpty()) sha256 else "Unavailable"}", "#94A3B8")
 
         var score = 0
         val reasons = mutableListOf<String>()
@@ -1726,12 +1726,12 @@ class ScannerEngine(private val context: Context) {
                 OfflineStatus.FOUND -> {
                     if (vt.malicious >= 3) {
                         score += 90
-                        reasons.add(0, "پایگاه امضا بدافزار تأیید شد: ${vt.malicious}/${vt.totalموتورها} موتور علامت‌خورده این APK")
-                        vtSummaryText = "MALICIOUS (${vt.malicious}/${vt.totalموتورها} موتور)"
+                        reasons.add(0, "پایگاه امضا بدافزار تأیید شد: ${vt.malicious}/${vt.totalEngines} موتور علامت‌خورده این APK")
+                        vtSummaryText = "MALICIOUS (${vt.malicious}/${vt.totalEngines} موتور)"
                     } else if (vt.malicious in 1..2) {
-                        vtSummaryText = "نشانه ضعیف و نامطمئن (${vt.malicious}/${vt.totalموتورها} موتور, نه counted as تروجان)"
+                        vtSummaryText = "نشانه ضعیف و نامطمئن (${vt.malicious}/${vt.totalEngines} موتور, نه counted as تروجان)"
                     } else {
-                        vtSummaryText = "در پایگاه امضا سالم است (0/${vt.totalموتورها} موتور)"
+                        vtSummaryText = "در پایگاه امضا سالم است (0/${vt.totalEngines} موتور)"
                     }
                     vtConnectionStatus = "بررسی پایگاه امضا انجام شد ( 200: ${vt.message})"
                     vtRecords.add(
@@ -2062,7 +2062,7 @@ class ScannerEngine(private val context: Context) {
                 if (!isDebugOrTest) {
                     val cert = cf.generateCertificate(ByteArrayInputStream(raw)) as? X509Certificate
                     val subject = cert?.subjectX500Principal?.name.orEmpty()
-                    if (subject.contains("CN=اندروید Debug", ignoreCase = true)) {
+                    if (subject.contains("CN=Android Debug", ignoreCase = true)) {
                         isDebugOrTest = true
                     }
                 }
@@ -2084,7 +2084,7 @@ class ScannerEngine(private val context: Context) {
         val nameNorm = appName.lowercase(Locale.US)
             .replace(Regex("[^a-z0-9]+"), " ")
             .trim()
-        val paddedName = " $nameنهrm "
+        val paddedName = " $nameNorm "
         val pkgLower = pkgOrManifest.lowercase(Locale.US)
         val pkgTokens = pkgLower.split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }.toSet()
 

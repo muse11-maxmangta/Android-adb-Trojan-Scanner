@@ -340,7 +340,7 @@ object RawApkZipReader {
                 val sha = md.digest(cert.encoded).joinToString("") { "%02X".format(it) }
                 if (sha == aospTestKeySha256) foundTestKey = true
                 val subj = cert.subjectX500Principal?.name.orEmpty()
-                if (subj.contains("CN=اندروید Debug", ignoreCase = true)) foundDebug = true
+                if (subj.contains("CN=Android Debug", ignoreCase = true)) foundDebug = true
             } catch (_: Exception) {
                 // Ignore malformed cert
             }

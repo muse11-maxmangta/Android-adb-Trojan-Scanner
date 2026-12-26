@@ -1107,7 +1107,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
 
         if (!finding.vtSummary.isNullOrBlank()) {
             tvVt.visibility = View.VISIBLE
-            tvVt.text = "پایگاه امضای آفلاین: ${finding.vtخلاصه}"
+            tvVt.text = "پایگاه امضای آفلاین: ${finding.vtSummary}"
             val colorRes = if (finding.vtSummary.startsWith("MALICIOUS")) {
                 R.color.risk_critical
             } else {
@@ -1168,7 +1168,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
             appendLine("دستگاه: ${Build.MANUFACTURER} ${Build.MODEL} (اندروید ${Build.VERSION.RELEASE})")
             appendLine("امنیت Patch: ${summary.posture.securityPatch} | USB Debug: ${if (summary.posture.adbEnabled) "ON" else "OFF"} | WiFi Debug: ${if (summary.posture.wifiAdbEnabled) "ON" else "OFF"}")
             appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isEmpty()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
-            appendLine("نتیجه: ${faVerdict(summary.overallنتیجه.name)} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
+            appendLine("نتیجه: ${faVerdict(summary.overallVerdict.name)} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
             if (!summary.isStandaloneApkScan) {
                 appendLine("کاربر برنامه‌ها: ${summary.totalUserApps} | سازنده Preloads رد شد: ${summary.oemSkippedCount} | نصب‌شده از منبع ناشناس: ${summary.sideloadedCount} | Threats: ${summary.findings.size}")
                 appendLine("فعال دسترسی‌پذیری: ${summary.activeAccessibilityCount} | مدیران دستگاه فعال: ${summary.activeDeviceAdminCount} | VPN فعال: ${if (summary.vpnActive) "YES" else "NO"}")
@@ -1203,7 +1203,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
                     appendLine("  منبع: ${f.installerLabel}")
                     if (f.sha256.isNotBlank()) appendLine("  SHA256: ${f.sha256}")
                     f.reasons.forEach { appendLine("  * $it") }
-                    if (!f.vtSummary.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtخلاصه}")
+                    if (!f.vtSummary.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtSummary}")
                 }
             }
             appendLine()
@@ -1214,7 +1214,7 @@ If a تروجان بانکی blocks you from tapping حذف نصب or closes ت�
                     appendLine("نهne.")
                 } else {
                     for (s in summary.sideloadedApps) {
-                        val vtPart = if (!s.vtSummary.isNullOrBlank()) " | پایگاه امضا: ${s.vtخلاصه}" else ""
+                        val vtPart = if (!s.vtSummary.isNullOrBlank()) " | پایگاه امضا: ${s.vtSummary}" else ""
                         appendLine("* ${s.appName} (${s.packageName}) | ${s.installerLabel} | ${faVerdict(s.badgeType.name)}$vtPart")
                     }
                 }
