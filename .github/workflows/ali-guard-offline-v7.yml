@@ -1,0 +1,81 @@
+name: Ali Guard Offline Persian APK v7
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ali-guard-offline-v7.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Restore upstream app then patch Persian offline v7
+        run: |
+          git remote add upstream https://github.com/hunter-pkg/Android-adb-Trojan-Scanner.git || true
+          git fetch --depth=1 upstream main
+          git checkout FETCH_HEAD -- android-app
+          cat > /tmp/fix.py <<'PY'
+          import re, pathlib
+          text=pathlib.Path('.github/workflows/ali-guard-offline-v2.yml').read_text(encoding='utf-8')
+          script=text.split("<<'PY'\n",1)[1].split("\n          PY\n",1)[0]
+          script='\n'.join(line[10:] if line.startswith('          ') else line for line in script.splitlines())
+          NL=chr(10)
+          lines=[]
+          lines.append('def tr_kt(t,multi=False):')
+          lines.append('    pat=chr(34)+chr(91)+chr(94)+chr(34)+chr(93)+chr(42)+chr(34)')
+          lines.append('    def repl(m):')
+          lines.append('        s=m.group(0)[1:-1]')
+          lines.append("        if '://' in s: return m.group(0)")
+          lines.append("        if s and all(c in 'abcdefghijklmnopqrstuvwxyz0123456789_.-/' for c in s): return m.group(0)")
+          lines.append("        if ' ' not in s and ('.' in s or any(c.isupper() for c in s[1:])): return m.group(0)")
+          lines.append('        if chr(36) in s:')
+          lines.append('            a,b=s.split(chr(36),1)')
+          lines.append('            return chr(34)+tr(a,multi)+chr(36)+b+chr(34)')
+          lines.append('        return chr(34)+tr(s,multi)+chr(34)')
+          lines.append('    return re.sub(pat,repl,t)')
+          lines.append('')
+          new_tr=NL.join(lines)
+          script=re.sub(r'def tr_kt\(t,multi=False\):\n.*\n',lambda m:new_tr,script,count=1)
+          extra=NL.join(["for marker in ['private fun checkForUpdates','private fun showUpdateInfoDialog','fun showUpdateInfoDialog']:",'            t=remove_block(t,marker)',"        for b in ['btnUpdateAction','btnUpdateInfo','btnUpdateDismiss']:",'            t=remove_block(t,b+chr(39)+chr(46)+"setOnClickListener"+chr(39))',"        t=re.sub(r'.*(GitHubUpdate|latestUpdateResult|latestReleaseUrl|VT_API_URL|PRIVACY_POLICY_URL|GITHUB_RELEASES_URL|showUpdateInfoDialog|targetUrl|virustotal.com).*\\n','',t)"])
+          script=script.replace("t=remove_block(t,'private fun checkForUpdates')",extra)
+          script=script.replace('R.id.cardVirusTotal','R.id.layoutVtBox')
+          script=script.replace('CLEAN, MALICIOUS, NOT_FOUND, RATE_LIMITED, ERROR','FOUND, NOT_FOUND, UNAUTHORIZED, RATE_LIMITED, ERROR')
+          script=script.replace('val threatName: String? = null, val errorMessage: String? = null','val httpCode: Int = 0, val fileType: String? = null, val flaggedVendors: List<String> = emptyList(), val message: String? = null')
+          script=script.replace('OfflineLookupResult(OfflineStatus.MALICIOUS, malicious = 1, totalEngines = 1, threatName = name)','OfflineLookupResult(OfflineStatus.FOUND, httpCode = 200, malicious = 1, totalEngines = 1, flaggedVendors = listOf(name), message = name)')
+          script=script.replace('OfflineLookupResult(OfflineStatus.NOT_FOUND, totalEngines = 1)','OfflineLookupResult(OfflineStatus.NOT_FOUND, httpCode = 404, totalEngines = 1)')
+          script+=NL+"p=src/'MainActivity.kt'; t=p.read_text(encoding='utf-8'); t=re.sub(r'^\\s*\"https://[^\"]*\"\\s*\\n','',t,flags=re.M); p.write_text(t,encoding='utf-8')"+NL
+          pathlib.Path('/tmp/patch.py').write_text(script,encoding='utf-8')
+          compile(script,'patch.py','exec')
+          print('fix applied')
+          PY
+          python3 /tmp/fix.py
+          python3 /tmp/patch.py
+          grep -RInE 'VirusTotal|virustotal|GitHubUpdateChecker|checkForUpdates|android.permission.INTERNET|HttpURLConnection' android-app/app/src/main || true
+      - name: Commit patched source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A android-app
+          git diff --cached --quiet || git commit -m 'Ali Guard 1.0: Persian UI, fully offline, offline signature database'
+          git push || true
+      - name: Build release APK
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle -p android-app assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ali-guard-1.0-apk
+          path: android-app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
