@@ -27,7 +27,7 @@ jobs:
               for k in sorted(R,key=len,reverse=True): s=s.replace(k,R[k])
               if ' ' in s or re.search(r'[\u0600-\u06FF]',s):
                   for k in sorted(W,key=len,reverse=True): s=re.sub(r'\b'+re.escape(k)+r'\b',W[k],s)
-            return s
+                return s
           def tr(s):
                 p=re.split(r'(\$\{[^}]*\}|\$\w+|[\w]+(?:\.[\w]+)+)',s)
   
