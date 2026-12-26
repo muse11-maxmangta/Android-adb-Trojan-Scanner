@@ -197,7 +197,7 @@ object RawApkZipReader {
                         }
                         if (lfhMethod != 0 && lfhMethod != 8 && !isDir && !seenBadMethod) {
                             seenBadMethod = true
-                            badPackReasons.add("BadPack evasion: unsupported compression method ($lfhMethod) in Local پرونده Header ($name)")
+                            badPackReasons.add("BadPack evasion: unsupported compression method ($lfhMethod) in Local File Header ($name)")
                         }
                         val hasDataDesc = ((lfhFlags and 0x0008) != 0) || ((cdFlags and 0x0008) != 0)
                         if (lfhMethod != cdMethod && !isDir && !seenLfhMismatch) {
@@ -226,7 +226,7 @@ object RawApkZipReader {
         }
 
         if (manifestFileCount > 1) {
-            badPackReasons.add("BadPack evasion: duplicate AndroidManifest.xml entries ($manifestپروندهتعداد) in ZIP directory")
+            badPackReasons.add("BadPack evasion: duplicate AndroidManifest.xml entries ($manifestFileCount) in ZIP directory")
         }
 
         return ParsedArchive(true, false, cdOffset, entries, badPackReasons)

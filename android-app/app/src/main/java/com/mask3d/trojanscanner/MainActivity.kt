@@ -52,11 +52,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PREFS_NAME = "trojan_scanner_prefs"
         private const val KEY_VT_API = "vt_api_key"
-        private const val VT_API_URL = "https://www.virustotal.com/gui/my-apikey"
-        private const val PRIVACY_POLICY_URL =
-            "https://github.com/hunter-pkg/Android-adb-تروجان-اسکنner/blob/main/PRIVACY_POLICY.md"
-        private const val GITHUB_RELEASES_URL =
-            "https://github.com/hunter-pkg/Android-adb-تروجان-اسکنner/releases/latest"
+            "https://github.com/hunter-pkg/Android-adb-Trojan-Scanner/blob/main/PRIVACY_POLICY.md"
+            "https://github.com/hunter-pkg/Android-adb-Trojan-Scanner/releases/latest"
     }
 
     private enum class ResultTab {
@@ -134,7 +131,6 @@ class MainActivity : AppCompatActivity() {
     private val skipVtFlag = AtomicBoolean(false)
     private var lastSummary: ScanSummary? = null
     private var activeTab: ResultTab = ResultTab.THREATS
-    private var latestReleaseUrl: String = GITHUB_RELEASES_URL
     private var userScrolledLogUp: Boolean = false
     private var lastPosture: DevicePosture? = null
     private var displayListenerRegistered: Boolean = false
@@ -142,7 +138,6 @@ class MainActivity : AppCompatActivity() {
     private var isScanning: Boolean = false
     private var scanSessionId: Int = 0
     private var cancelScanDialog: AlertDialog? = null
-    private var latestUpdateResult: GitHubUpdateResult? = null
     private var updateBannerDismissed: Boolean = false
     private var isCheckingUpdates: Boolean = false
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -349,7 +344,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadVersionAndPosture() {
         val ver = getInstalledVersionName()
-        tvVersionBadge.text = "v$ver (نصب‌شده)"
+        tvVersionBadge.text = "v$ver (Installed)"
 
         val posture = ScannerEngine(this).collectDevicePosture()
         lastPosture = posture
@@ -362,7 +357,7 @@ class MainActivity : AppCompatActivity() {
         val dispText = if (posture.virtualDisplays.isEmpty()) {
             "هیچ‌کدام"
         } else {
-            "${posture.virtualDisplays.size} فعال"
+            "${posture.virtualDisplays.size} Active"
         }
         tvSecurityPosture.text =
             "Patch: ${posture.securityPatch} • USB Debug: $adbText • Virtual Displays: $dispText"
@@ -388,12 +383,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupClickListeners() {
         btnUpdateAction.setOnClickListener {
-            val targetUrl = latestUpdateResult?.apkDownloadUrl?.ifBlank { latestReleaseUrl } ?: latestReleaseUrl
             openUrlInBrowser(targetUrl)
         }
 
         btnUpdateInfo.setOnClickListener {
-            showUpdateInfoDialog()
         }
 
         btnUpdateDismiss.setOnClickListener {
@@ -418,11 +411,9 @@ class MainActivity : AppCompatActivity() {
         
 
         findViewById<android.view.View>(R.id.btnPrivacyPolicy).setOnClickListener {
-            openUrlInBrowser(PRIVACY_POLICY_URL)
         }
 
         btnGetKeyHome.setOnClickListener {
-            openUrlInBrowser(VT_API_URL)
         }
 
         
@@ -511,34 +502,7 @@ class MainActivity : AppCompatActivity() {
 
     
 
-    private fun showUpdateInfoDialog() {
-        val res = latestUpdateResult ?: return
-        val titleText = if (res.apkSizeLabel.isNotBlank()) {
-            "به‌روزرسانی ${res.latestنسخه} (${res.apkاندازهLabel})"
-        } else {
-            "به‌روزرسانی ${res.latestنسخه}"
-        }
-        val notesClean = res.releaseNotes
-            .replace(Regex("""(?m)^#+\s*"""), "")
-            .replace("**", "")
-            .trim()
-            .ifBlank {
-                "A newer version of علی‌گارد (${res.latestنسخه}) is ready to download from GitHub Releases."
-            }
-
-        AlertDialog.Builder(this)
-            .setTitle(titleText)
-            .setMessage(notesClean)
-            .setPositiveButton("UPDATE") { _, _ ->
-                val targetUrl = res.apkDownloadUrl.ifBlank { res.releaseUrl }
-                openUrlInBrowser(targetUrl)
-            }
-            .setNeutralButton("RELEASE PAGE") { _, _ ->
-                openUrlInBrowser(res.releaseUrl)
-            }
-            .setNegativeButton("CLOSE", null)
-            .show()
-    }
+    
 
     private fun isPackageInstalled(pkgName: String): Boolean {
         return try {
@@ -641,7 +605,7 @@ Live readings directly from your device:
 • Android امنیت Patch: ${p.securityPatch} ($patchStatus)
 • USB Debugging (ADB): $usbStatus
 • Wireless Debugging: $wifiStatus
-• فعال Virtual / Cast Displays: $displayStatus
+• Active Virtual / Cast Displays: $displayStatus
         """.trimIndent()
 
         AlertDialog.Builder(this)
@@ -996,7 +960,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_critical)
                     tvVerdictTitle.text = "HIGH RISK: TROJAN DETECTED!"
                     tvVerdictSubtitle.text =
-                        "Strong banking trojan or dropper signs found (${summary.criticalتعداد} critical). Inspect and uninstall flagged apps below."
+                        "Strong banking trojan or dropper signs found (${summary.criticalCount} critical). Inspect and uninstall flagged apps below."
                 }
                 RiskLevel.HIGH -> {
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_high)
@@ -1008,7 +972,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_safe)
                     tvVerdictTitle.text = "PHONE LOOKS SAFE"
                     tvVerdictSubtitle.text =
-                        "خیر banking trojans, active دسترسی‌پذیری spyware hooks, or hidden dropper payloads found across ${summary.totalکاربربرنامه‌ها} user apps."
+                        "خیر banking trojans, active دسترسی‌پذیری spyware hooks, or hidden dropper payloads found across ${summary.totalUserApps} user apps."
                 }
             }
         }
@@ -1019,9 +983,9 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             val cleanCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious == 0 }
             val flaggedCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious > 0 }
             val notDbCnt = summary.vtRecords.count { it.httpCode == 404 }
-            tvVtSummaryTitle.text = "پایگاه امضای آفلاین API v3 • ${summary.vtCheckedتعداد} Checked"
+            tvVtSummaryTitle.text = "پایگاه امضای آفلاین API v3 • ${summary.vtCheckedCount} Checked"
             tvVtSummaryBody.text =
-                "${summary.vtConnectionStatus}\nپاک: $cleanCnt • Flagged: $flaggedCnt • خیرt in DB: $notDbCnt (tap to view CMD log)"
+                "${summary.vtConnectionStatus}\nClean: $cleanCnt • Flagged: $flaggedCnt • Not in DB: $notDbCnt (tap to view CMD log)"
         } else {
             cardVtSummary.visibility = View.GONE
         }
@@ -1057,11 +1021,11 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         } else {
             when (tab) {
                 ResultTab.SIDELOAD -> {
-                    tvFindingsHeader.text = "نصب‌شده از منبع خارجی برنامه‌ها (${summary.sideloadedبرنامه‌ها.size})"
+                    tvFindingsHeader.text = "نصب‌شده از منبع خارجی برنامه‌ها (${summary.sideloadedApps.size})"
                     summary.sideloadedApps
                 }
                 ResultTab.ACCESSIBILITY -> {
-                    tvFindingsHeader.text = "فعال دسترسی‌پذیری برنامه‌ها (${summary.accessibilityبرنامه‌ها.size})"
+                    tvFindingsHeader.text = "فعال دسترسی‌پذیری برنامه‌ها (${summary.accessibilityApps.size})"
                     summary.accessibilityApps
                 }
                 ResultTab.THREATS -> {
@@ -1146,7 +1110,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
 
         if (!finding.vtSummary.isNullOrBlank()) {
             tvVt.visibility = View.VISIBLE
-            tvVt.text = "پایگاه امضای آفلاین: ${finding.vtخلاصه}"
+            tvVt.text = "پایگاه امضای آفلاین: ${finding.vtSummary}"
             val colorRes = if (finding.vtSummary.startsWith("MALICIOUS")) {
                 R.color.risk_critical
             } else {
@@ -1204,14 +1168,14 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
     private fun buildFullReportText(summary: ScanSummary): String {
         val ver = getInstalledVersionName()
         return buildString {
-            appendLine("=== علی‌گارد v$ver Full گزارش ===")
+            appendLine("=== علی‌گارد v$ver Full Report ===")
             appendLine("دستگاه: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})")
-            appendLine("امنیت Patch: ${summary.posture.securityPatch} | USB Debug: ${if (summary.posture.adbفعال) "ON" else "OFF"} | WiFi Debug: ${if (summary.posture.wifiAdbفعال) "ON" else "OFF"}")
-            appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isخالی()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
+            appendLine("امنیت Patch: ${summary.posture.securityPatch} | USB Debug: ${if (summary.posture.adbEnabled) "ON" else "OFF"} | WiFi Debug: ${if (summary.posture.wifiAdbEnabled) "ON" else "OFF"}")
+            appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isEmpty()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
             appendLine("Verdict: ${summary.overallVerdict.name} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
             if (!summary.isStandaloneApkScan) {
-                appendLine("کاربر برنامه‌ها: ${summary.totalکاربربرنامه‌ها} | OEM Preloads Skipped: ${summary.oemSkippedتعداد} | نصب‌شده از منبع خارجی: ${summary.sideloadedتعداد} | تهدیدها: ${summary.findings.size}")
-                appendLine("فعال دسترسی‌پذیری: ${summary.activeدسترسی‌پذیریتعداد} | فعال کاربر Admins: ${summary.activeدستگاهAdminتعداد} | VPN فعال: ${if (summary.vpnفعال) "YES" else "NO"}")
+                appendLine("کاربر برنامه‌ها: ${summary.totalUserApps} | OEM Preloads Skipped: ${summary.oemSkippedCount} | Sideloaded: ${summary.sideloadedCount} | Threats: ${summary.findings.size}")
+                appendLine("فعال دسترسی‌پذیری: ${summary.activeAccessibilityCount} | Active User Admins: ${summary.activeDeviceAdminCount} | VPN Active: ${if (summary.vpnActive) "YES" else "NO"}")
             }
             appendLine("پایگاه امضای آفلاین API: ${summary.vtConnectionStatus}")
             appendLine()
@@ -1227,7 +1191,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                         appendLine("  SHA256 : ${rec.sha256}")
                         appendLine("  جزئیات: ${rec.detailMessage}")
                         if (rec.flaggedVendors.isNotEmpty()) {
-                            appendLine("  ارائه‌دهندهs: ${rec.flaggedارائه‌دهندهs.joinToString(", ")}")
+                            appendLine("  ارائه‌دهندهs: ${rec.flaggedVendors.joinToString(", ")}")
                         }
                     }
                 }
@@ -1239,28 +1203,28 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                 appendLine("خیر trojans or droppers found.")
             } else {
                 for (f in summary.findings) {
-                    appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | امتیاز: ${f.riskامتیاز}")
+                    appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | Score: ${f.riskScore}")
                     appendLine("  Source: ${f.installerLabel}")
                     if (f.sha256.isNotBlank()) appendLine("  SHA256: ${f.sha256}")
                     f.reasons.forEach { appendLine("  * $it") }
-                    if (!f.vtSummary.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtخلاصه}")
+                    if (!f.vtSummary.isNullOrBlank()) appendLine("  * پایگاه امضای آفلاین: ${f.vtSummary}")
                 }
             }
             appendLine()
 
             if (!summary.isStandaloneApkScan) {
-                appendLine("=== نصب‌شده از منبع خارجی برنامه‌ها Inspected (${summary.sideloadedبرنامه‌ها.size}) ===")
+                appendLine("=== نصب‌شده از منبع خارجی برنامه‌ها Inspected (${summary.sideloadedApps.size}) ===")
                 if (summary.sideloadedApps.isEmpty()) {
                     appendLine("هیچ‌کدام.")
                 } else {
                     for (s in summary.sideloadedApps) {
-                        val vtPart = if (!s.vtSummary.isNullOrBlank()) " | VT: ${s.vtخلاصه}" else ""
+                        val vtPart = if (!s.vtSummary.isNullOrBlank()) " | VT: ${s.vtSummary}" else ""
                         appendLine("* ${s.appName} (${s.packageName}) | ${s.installerLabel} | ${s.badgeType.name}$vtPart")
                     }
                 }
                 appendLine()
 
-                appendLine("=== همه کاربر برنامه‌ها Audited (${summary.scannedکاربربرنامهNames.size}) ===")
+                appendLine("=== همه کاربر برنامه‌ها Audited (${summary.scannedUserAppNames.size}) ===")
                 for (u in summary.scannedUserAppNames) {
                     appendLine("* $u")
                 }
