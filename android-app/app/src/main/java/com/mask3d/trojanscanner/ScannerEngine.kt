@@ -35,7 +35,7 @@ import kotlin.math.ln
 class ScannerEngine(private val context: Context) {
 
     companion object {
-        private const val APP_VERSION_LABEL = "v1.4.4"
+        private const val APP_VERSION_LABEL = "v1.0"
         private const val MARKER_XOR_KEY = 0x5A
 
         private fun decodeMarker(encoded: IntArray): ByteArray {
@@ -212,7 +212,7 @@ class ScannerEngine(private val context: Context) {
         )
 
         // Tier 1 hard forensic proof (BadPack ZIP tampering, SvcGuard, Embedded Stage 2 APK,
-        // Telegram Bot C2, Malformed AXML, پایگاه امضای آفلاین >= 3) STILL runs on every package even if listed here.
+        // Telegram Bot C2, Malformed AXML, VirusTotal >= 3) STILL runs on every package even if listed here.
         private val TRUSTED_PACKAGE_PREFIXES = listOf(
             "app.morphe.",
             "app.revanced.",
@@ -473,7 +473,7 @@ class ScannerEngine(private val context: Context) {
         onLog("==========================================", "#00E5FF")
         onLog("  ANDROID TROJAN & DROPPER SCANNER $APP_VERSION_LABEL", "#00E5FF")
         onLog("  Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})", "#94A3B8")
-        onLog("  Mode  : ${if (vtEnabled) "Offline Forensics + پایگاه امضای آفلاین API v3" else "100% Offline Forensics"}", "#94A3B8")
+        onLog("  Mode  : ${if (vtEnabled) "Offline Forensics + VirusTotal API v3" else "100% Offline Forensics"}", "#94A3B8")
         onLog("==========================================", "#00E5FF")
         delay(120)
 
@@ -997,11 +997,11 @@ class ScannerEngine(private val context: Context) {
         }
 
         // ------------------------------------------------------------------
-        // PASS 4: VPN Check + پایگاه امضای آفلاین Batch of 4 with 60s Cooldown
+        // PASS 4: VPN Check + VirusTotal Batch of 4 with 60s Cooldown
         // ------------------------------------------------------------------
-        onProgress(78, "PASS 4/4: Checking VPN & پایگاه امضای آفلاین API...")
+        onProgress(78, "PASS 4/4: Checking VPN & VirusTotal API...")
         onLog("", "#94A3B8")
-        onLog("[PASS 4/4] Checking active VPN tunnel & پایگاه امضای آفلاین API v3...", "#00E5FF")
+        onLog("[PASS 4/4] Checking active VPN tunnel & VirusTotal API v3...", "#00E5FF")
 
         val vpnActive = isVpnActive()
         if (vpnActive) {
@@ -1012,7 +1012,7 @@ class ScannerEngine(private val context: Context) {
 
         val vtRecords = mutableListOf<VtCheckRecord>()
         var vtCheckedCount = 0
-        var vtConnectionStatus = "OFFLINE MODE (پایگاه امضای آفلاین not used)"
+        var vtConnectionStatus = "OFFLINE MODE (VirusTotal not used)"
 
         if (vtEnabled) {
             val allToCheck = vtPriorityCandidates
@@ -1039,7 +1039,7 @@ class ScannerEngine(private val context: Context) {
                                 riskScore = 0,
                                 riskLevel = RiskLevel.SAFE,
                                 badgeType = AppBadgeType.TRUSTED_MOD,
-                                reasons = listOf("Verified app used to confirm پایگاه امضای آفلاین API connectivity."),
+                                reasons = listOf("Verified app used to confirm VirusTotal API connectivity."),
                                 sha256 = sampleHash
                             )
                         )
@@ -1049,11 +1049,11 @@ class ScannerEngine(private val context: Context) {
 
             if (allToCheck.isEmpty()) {
                 vtConnectionStatus = "SKIPPED (no readable APK files available)"
-                onLog("  > پایگاه امضای آفلاین API v3: $vtConnectionStatus", "#FFAB00")
+                onLog("  > VirusTotal API v3: $vtConnectionStatus", "#FFAB00")
             } else {
                 val totalVt = allToCheck.size
                 val totalBatches = (totalVt + 3) / 4
-                onLog("  > Connecting to پایگاه امضای آفلاین API v3 (https://www.virustotal.com/api/v3/files/)...", "#00E5FF")
+                onLog("  > Connecting to VirusTotal API v3 (offline:)...", "#00E5FF")
                 onLog("  > Eligible APKs to verify: $totalVt ($totalBatches batch(es) of up to 4; locally patched Morphe/ReVanced apps skipped)", "#94A3B8")
 
                 var anyConnected = false
@@ -1084,7 +1084,7 @@ class ScannerEngine(private val context: Context) {
                             }
                             onProgress(
                                 80 + ((i * 18) / totalVt),
-                                "پایگاه امضای آفلاین Batch $nextBatch/$totalBatches in ${sec}s... (tap SKIP VT WAIT anytime)"
+                                "VirusTotal Batch $nextBatch/$totalBatches in ${sec}s... (tap SKIP VT WAIT anytime)"
                             )
                             delay(1000)
                         }
@@ -1092,7 +1092,7 @@ class ScannerEngine(private val context: Context) {
 
                     onProgress(
                         80 + (((i + 1) * 18) / totalVt).coerceAtMost(18),
-                        "پایگاه امضای آفلاین (${i + 1}/$totalVt): ${item.appName}"
+                        "VirusTotal (${i + 1}/$totalVt): ${item.appName}"
                     )
                     val vt = OfflineSignatureClient.lookupSha256(context, item.sha256)
                     vtCheckedCount++
@@ -1106,12 +1106,12 @@ class ScannerEngine(private val context: Context) {
 
                             if (vt.malicious >= 3) {
                                 updatedScore += 90
-                                updatedReasons.add(0, "پایگاه امضای آفلاین CONFIRMED MALWARE: ${vt.malicious}/${vt.totalEngines} security engines flagged it")
+                                updatedReasons.add(0, "VirusTotal CONFIRMED MALWARE: ${vt.malicious}/${vt.totalEngines} security engines flagged it")
                                 summaryText = "MALICIOUS (${vt.malicious}/${vt.totalEngines} engines)"
                             } else if (vt.malicious in 1..2) {
                                 summaryText = "Low-confidence vendor noise (${vt.malicious}/${vt.totalEngines} engines, not counted as trojan)"
                             } else {
-                                summaryText = "Clean on پایگاه امضای آفلاین (0/${vt.totalEngines} engines)"
+                                summaryText = "Clean on VirusTotal (0/${vt.totalEngines} engines)"
                             }
 
                             val newLevel = when {
@@ -1162,7 +1162,7 @@ class ScannerEngine(private val context: Context) {
                         }
                         OfflineStatus.NOT_FOUND -> {
                             anyConnected = true
-                            val notFoundSummary = "Connected (HTTP 404: hash not yet in پایگاه امضای آفلاین DB)"
+                            val notFoundSummary = "Connected (HTTP 404: hash not yet in VirusTotal DB)"
                             if (auditedMap.containsKey(item.packageName)) {
                                 auditedMap[item.packageName] = item.copy(vtSummary = notFoundSummary)
                             }
@@ -1175,12 +1175,12 @@ class ScannerEngine(private val context: Context) {
                                     statusLabel = "NOT IN DB (HTTP 404)",
                                     malicious = 0, suspicious = 0, harmless = 0, undetected = 0, totalEngines = 0,
                                     flaggedVendors = emptyList(),
-                                    detailMessage = "Hash not yet indexed in پایگاه امضای آفلاین database"
+                                    detailMessage = "Hash not yet indexed in VirusTotal database"
                                 )
                             )
                             onLog("     * [HTTP 404] ${item.appName} (${item.packageName})", "#00E5FF")
                             onLog("       SHA256 : ${item.sha256}", "#94A3B8")
-                            onLog("       Result : Connected OK, hash not yet in پایگاه امضای آفلاین database", "#94A3B8")
+                            onLog("       Result : Connected OK, hash not yet in VirusTotal database", "#94A3B8")
                         }
                         OfflineStatus.UNAUTHORIZED -> {
                             authFailed = true
@@ -1196,7 +1196,7 @@ class ScannerEngine(private val context: Context) {
                                     detailMessage = vt.message
                                 )
                             )
-                            onLog("  [!] پایگاه امضای آفلاین کلید API rejected (HTTP ${vt.httpCode}). Showing offline results.", "#FF5252")
+                            onLog("  [!] VirusTotal کلید API rejected (HTTP ${vt.httpCode}). Showing offline results.", "#FF5252")
                             break@loop
                         }
                         OfflineStatus.RATE_LIMITED -> {
@@ -1214,7 +1214,7 @@ class ScannerEngine(private val context: Context) {
                                     detailMessage = vt.message
                                 )
                             )
-                            onLog("  [!] پایگاه امضای آفلاین rate limit hit (HTTP 429). Showing results collected so far.", "#FFAB00")
+                            onLog("  [!] VirusTotal rate limit hit (HTTP 429). Showing results collected so far.", "#FFAB00")
                             break@loop
                         }
                         OfflineStatus.ERROR -> {
@@ -1239,18 +1239,18 @@ class ScannerEngine(private val context: Context) {
                 onVtWaitVisible(false)
 
                 vtConnectionStatus = when {
-                    authFailed -> "AUTH FAILED (Invalid پایگاه امضای آفلاین کلید API)"
+                    authFailed -> "AUTH FAILED (Invalid VirusTotal کلید API)"
                     skippedByUser -> "CONNECTED ($vtCheckedCount/$totalVt checked, remaining skipped)"
                     anyConnected && rateLimited -> "CONNECTED (Rate limit reached after $vtCheckedCount lookups)"
-                    anyConnected -> "CONNECTED to پایگاه امضای آفلاین API v3 ($vtCheckedCount APK hashes checked)"
+                    anyConnected -> "CONNECTED to VirusTotal API v3 ($vtCheckedCount APK hashes checked)"
                     networkFailed -> "CONNECTION FAILED (Check internet access)"
                     else -> "CONNECTED ($vtCheckedCount lookups completed)"
                 }
                 val statusCol = if (anyConnected) "#00E676" else "#FF5252"
-                onLog("  > پایگاه امضای آفلاین API status: $vtConnectionStatus", statusCol)
+                onLog("  > VirusTotal API status: $vtConnectionStatus", statusCol)
             }
         } else {
-            onLog("  > پایگاه امضای آفلاین API v3: Skipped (Offline Scan Mode)", "#94A3B8")
+            onLog("  > VirusTotal API v3: Skipped (Offline Scan Mode)", "#94A3B8")
         }
 
         val allAudited = auditedMap.values.toList()
@@ -1710,14 +1710,14 @@ class ScannerEngine(private val context: Context) {
             }
         }
 
-        // Optional پایگاه امضای آفلاین lookup if user already saved a key
+        // Optional VirusTotal lookup if user already saved a key
         val vtRecords = mutableListOf<VtCheckRecord>()
         var vtCheckedCount = 0
         var vtConnectionStatus = "OFFLINE MODE (Tap آفلاین SCAN once to save a free key for APK cloud checks)"
         var vtSummaryText: String? = null
 
         if (vtEnabled && sha256.isNotEmpty()) {
-            onProgress(75, "Checking APK hash on پایگاه امضای آفلاین API v3...")
+            onProgress(75, "Checking APK hash on VirusTotal API v3...")
             onLog("", "#94A3B8")
             onLog("[آفلاین API v3 CHECK]", "#00E5FF")
             val vt = OfflineSignatureClient.lookupSha256(context, sha256)
@@ -1726,12 +1726,12 @@ class ScannerEngine(private val context: Context) {
                 OfflineStatus.FOUND -> {
                     if (vt.malicious >= 3) {
                         score += 90
-                        reasons.add(0, "پایگاه امضای آفلاین CONFIRMED MALWARE: ${vt.malicious}/${vt.totalEngines} engines flagged this APK")
+                        reasons.add(0, "VirusTotal CONFIRMED MALWARE: ${vt.malicious}/${vt.totalEngines} engines flagged this APK")
                         vtSummaryText = "MALICIOUS (${vt.malicious}/${vt.totalEngines} engines)"
                     } else if (vt.malicious in 1..2) {
                         vtSummaryText = "Low-confidence vendor noise (${vt.malicious}/${vt.totalEngines} engines, not counted as trojan)"
                     } else {
-                        vtSummaryText = "Clean on پایگاه امضای آفلاین (0/${vt.totalEngines} engines)"
+                        vtSummaryText = "Clean on VirusTotal (0/${vt.totalEngines} engines)"
                     }
                     vtConnectionStatus = "CONNECTED (HTTP 200: ${vt.message})"
                     vtRecords.add(
@@ -1757,8 +1757,8 @@ class ScannerEngine(private val context: Context) {
                     }
                 }
                 OfflineStatus.NOT_FOUND -> {
-                    vtSummaryText = "Connected (HTTP 404: hash not yet in پایگاه امضای آفلاین DB)"
-                    vtConnectionStatus = "CONNECTED (HTTP 404: hash not yet in پایگاه امضای آفلاین DB)"
+                    vtSummaryText = "Connected (HTTP 404: hash not yet in VirusTotal DB)"
+                    vtConnectionStatus = "CONNECTED (HTTP 404: hash not yet in VirusTotal DB)"
                     vtRecords.add(
                         VtCheckRecord(
                             appName = displayName,
@@ -1768,13 +1768,13 @@ class ScannerEngine(private val context: Context) {
                             statusLabel = "NOT IN DB (HTTP 404)",
                             malicious = 0, suspicious = 0, harmless = 0, undetected = 0, totalEngines = 0,
                             flaggedVendors = emptyList(),
-                            detailMessage = "Hash not yet indexed in پایگاه امضای آفلاین database"
+                            detailMessage = "Hash not yet indexed in VirusTotal database"
                         )
                     )
-                    onLog("  > [HTTP 404] Connected OK, hash not yet in پایگاه امضای آفلاین database.", "#00E5FF")
+                    onLog("  > [HTTP 404] Connected OK, hash not yet in VirusTotal database.", "#00E5FF")
                 }
                 else -> {
-                    vtConnectionStatus = "پایگاه امضای آفلاین: ${vt.message}"
+                    vtConnectionStatus = "VirusTotal: ${vt.message}"
                     onLog("  [!] ${vt.message}", "#FFAB00")
                 }
             }
