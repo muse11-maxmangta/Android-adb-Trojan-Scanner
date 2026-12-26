@@ -1,0 +1,37 @@
+name: Persianize extract
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/persianize-extract.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract UI strings
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          root=pathlib.Path('android-app/app/src/main')
+          out=[]
+          for p in sorted(root.rglob('*')):
+              if p.suffix not in ('.kt','.xml'): continue
+              if 'offline_signatures' in p.name: continue
+              t=p.read_text(errors='ignore')
+              vals=[]
+              if p.suffix=='.kt':
+                  vals=re.findall(r'"((?:\\.|[^"\\])*)"',t)
+              else:
+                  vals=re.findall(r'>([^<>]+)<',t)+re.findall(r'android:(?:text|hint|contentDescription)="([^"]+)"',t)
+              for v in vals:
+                  if re.search(r'[A-Za-z]{2,}',v):
+                      out.append(f"{p.name} :: {v}")
+          pathlib.Path('strings.txt').write_text("\n".join(dict.fromkeys(out)))
+          print("\n".join(dict.fromkeys(out)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-strings
+          path: strings.txt
