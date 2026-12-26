@@ -67,7 +67,7 @@
             android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:contentDescription="به‌روزرسانی details"
+            android:contentDescription="به‌روزرسانی جزئیات"
             android:focusable="true"
             android:padding="4dp"
             android:src="@drawable/ic_info_circle" />
@@ -211,7 +211,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:text="Saved پایگاه امضای آفلاین کلید API loaded."
+                        android:text="Saved پایگاه امضای آفلاین کلید پایگاه امضا loaded."
                         android:textColor="@color/accent_green"
                         android:textSize="12sp"
                         android:visibility="gone" />
@@ -221,7 +221,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
-                        android:hint="چسباندن پایگاه امضای آفلاین API Key here"
+                        android:hint="چسباندن پایگاه امضای آفلاین  Key here"
                         android:inputType="textNoSuggestions"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
@@ -273,7 +273,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Batch of 4 with 60s cooldown •"
+                            android:text="گروه of 4 با 60s cooldown •"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
 
@@ -285,7 +285,7 @@
                             android:minWidth="0dp"
                             android:paddingStart="6dp"
                             android:paddingEnd="6dp"
-                            android:text="Get Free Key →"
+                            android:text="Get رایگان Key →"
                             android:textAllCaps="false"
                             android:textColor="@color/accent_cyan"
                             android:textSize="11.5sp"
@@ -388,7 +388,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Manifest, DEX, assets, testkeys"
+                            android:text="Manifest, DEX, فایل‌ها, testkeys"
                             android:textColor="@color/text_secondary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
@@ -419,7 +419,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="دسترسی‌پذیری &amp; Admin"
+                                android:text="دسترسی‌پذیری &amp; مدیر"
                                 android:textColor="@color/text_primary"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -429,7 +429,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="فعال uninstall blockers"
+                            android:text="فعال جلوگیری از حذفs"
                             android:textColor="@color/text_secondary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
@@ -478,7 +478,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="اعلان &amp; پیامک hooks"
+                            android:text="اعلان &amp; پیامک دسترسی‌ها"
                             android:textColor="@color/text_secondary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
@@ -509,7 +509,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="پنهان Icon برنامه‌ها"
+                                android:text="پنهان آیکون برنامه‌ها"
                                 android:textColor="@color/text_primary"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -519,7 +519,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Launcherless trojan check"
+                            android:text="Launcherless تروجان check"
                             android:textColor="@color/text_secondary"
                             android:textSize="10.5sp" />
                     </LinearLayout>
@@ -558,7 +558,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Screen Mirroring"
+                                android:text="صفحه Mirroring"
                                 android:textColor="@color/text_primary"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -599,7 +599,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Call &amp; NFC بررسی"
+                                android:text="تماس &amp; NFC بررسی"
                                 android:textColor="@color/text_primary"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -649,7 +649,7 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:singleLine="false"
-                    android:text="امن Mode تروجان Removal Guide"
+                    android:text="امن حالت تروجان Removal Guide"
                     android:textAllCaps="false"
                     android:textColor="@color/text_primary"
                     android:textSize="12.5sp"
@@ -663,7 +663,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="38dp"
                     android:layout_marginTop="4dp"
-                    android:text="Check for به‌روزرسانی‌ها"
+                    android:text="Check برای به‌روزرسانی‌ها"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_cyan"
                     android:textSize="12sp"
@@ -714,7 +714,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
-                    android:text="Preparing scan..."
+                    android:text="Preparing اسکن..."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -729,7 +729,7 @@
                     android:minHeight="42dp"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp"
-                    android:text="SKIP VT WAIT &amp; SHOW RESULTS"
+                    android:text="رد کردن انتظار &amp; SHOW RESULTS"
                     android:textColor="#FFB300"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -780,7 +780,7 @@
                         android:id="@+id/tvVerdictTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="PHONE LOباشهS سالم"
+                        android:text="گوشی سالم به نظر می‌رسد"
                         android:textColor="#FFFFFF"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -813,7 +813,7 @@
                         android:id="@+id/tvVtSummaryTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="پایگاه امضای آفلاین API v3"
+                        android:text="پایگاه امضای آفلاین "
                         android:textColor="@color/accent_cyan"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -969,7 +969,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="Tap any box above to open تنظیمات or inspect its apps"
+                    android:text="Tap any box above to باز تنظیمات or inspect its برنامه‌ها"
                     android:textColor="#64748B"
                     android:textSize="11sp" />
 
@@ -1041,7 +1041,7 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:singleLine="false"
-                    android:text="امن Mode Removal Guide (If حذف نصب Is مسدود شده)"
+                    android:text="امن حالت Removal Guide (If حذف نصب Is مسدود شده)"
                     android:textAllCaps="false"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"

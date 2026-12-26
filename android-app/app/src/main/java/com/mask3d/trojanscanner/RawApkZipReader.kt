@@ -27,7 +27,7 @@ object RawApkZipReader {
     private const val SIG_LFH = 0x04034B50
     private const val SIG_CD = 0x02014B50
     private const val SIG_EOCD = 0x06054B50
-    private const val APK_SIG_BLOCK_MAGIC = "APK Sig مسدود کردن 42"
+    private const val APK_SIG_BLOCK_MAGIC = "امضای APK 42"
     private const val APK_V2_SCHEME_ID = 0x7109871A
     private const val APK_V3_SCHEME_ID = -262969152 // 0xF05368C0
     private const val MAX_CD_READ_BYTES = 32 * 1024 * 1024
@@ -131,7 +131,7 @@ object RawApkZipReader {
             val hasLeadingSlash = name.startsWith('/') || name.startsWith('\\')
             if ((hasLeadingSlash || hasTraversal || hasCtrlChar) && !seenPoisonedPath) {
                 seenPoisonedPath = true
-                badPackReasons.add("BadPack evasion: poisoned ZIP entry path ($name) designed to crash اندروید scanners")
+                badPackReasons.add("BadPack پنهان‌کاری: poisoned ZIP entry path ($name) designed to crash اندروید scanners")
             }
 
             // Check 2: Root-level decoy / collision on critical APK files (does NOT flag assets/templates/AndroidManifest.xml)
@@ -143,7 +143,7 @@ object RawApkZipReader {
                     (strippedRoot.startsWith("androidmanifest.xml") && nameLower != "androidmanifest.xml")
             if (isCriticalDecoy && !seenDecoyCritical) {
                 seenDecoyCritical = true
-                badPackReasons.add("BadPack evasion: tampered or decoy critical APK entry ($name)")
+                badPackReasons.add("BadPack پنهان‌کاری: tampered or decoy critical APK entry ($name)")
             }
 
             if (name == "اندرویدManifest.xml" && !isDir) {
@@ -153,19 +153,19 @@ object RawApkZipReader {
             // Check 3: Fake ZIP password-encryption bit (Bit 0 = 0x0001)
             if ((cdFlags and 0x0001) != 0 && !seenFakeEncrypt) {
                 seenFakeEncrypt = true
-                badPackReasons.add("BadPack evasion: fake ZIP encryption flag set on $name")
+                badPackReasons.add("BadPack پنهان‌کاری: fake ZIP encryption flag set on $name")
             }
 
             // Check 4: Unsupported ZIP compression method (Android ONLY uses 0=STORE or 8=DEFLATE)
             if (cdMethod != 0 && cdMethod != 8 && !isDir && !seenBadMethod) {
                 seenBadMethod = true
-                badPackReasons.add("BadPack evasion: unsupported ZIP compression method ($cdMethod) on $name")
+                badPackReasons.add("BadPack پنهان‌کاری: unsupported ZIP compression method ($cdMethod) on $name")
             }
 
             // Check 5: Unit 42 BadPack Variant 1 (STORED entry with mismatched comp_size vs uncomp_size)
             if (cdMethod == 0 && !isDir && !entryZip64 && uncompSize > 0L && compSize != uncompSize && !seenStoreSizeTamper) {
                 seenStoreSizeTamper = true
-                badPackReasons.add("BadPack evasion: tampered STORED entry size mismatch on $name")
+                badPackReasons.add("BadPack پنهان‌کاری: tampered STORED entry size mismatch on $name")
             }
 
             // Check 6: Inspect Local File Header on critical, large asset, signature, or early entries
@@ -193,19 +193,19 @@ object RawApkZipReader {
 
                         if ((lfhFlags and 0x0001) != 0 && !seenFakeEncrypt) {
                             seenFakeEncrypt = true
-                            badPackReasons.add("BadPack evasion: fake ZIP encryption flag in Local پرونده Header ($name)")
+                            badPackReasons.add("BadPack پنهان‌کاری: fake ZIP encryption flag in Local پرونده Header ($name)")
                         }
                         if (lfhMethod != 0 && lfhMethod != 8 && !isDir && !seenBadMethod) {
                             seenBadMethod = true
-                            badPackReasons.add("BadPack evasion: unsupported compression method ($lfhMethod) in Local File Header ($name)")
+                            badPackReasons.add("BadPack پنهان‌کاری: unsupported compression method ($lfhMethod) in Local File Header ($name)")
                         }
                         val hasDataDesc = ((lfhFlags and 0x0008) != 0) || ((cdFlags and 0x0008) != 0)
                         if (lfhMethod != cdMethod && !isDir && !seenLfhMismatch) {
                             seenLfhMismatch = true
-                            badPackReasons.add("BadPack evasion: Local vs Central Directory compression mismatch ($lfhMethod vs $cdMethod) on $name")
+                            badPackReasons.add("BadPack پنهان‌کاری: Local vs Central Directory compression mismatch ($lfhMethod vs $cdMethod) on $name")
                         } else if (isCriticalEntry && !hasDataDesc && lfhComp != 0xFFFFFFFFL && lfhComp != compSize && !seenLfhMismatch) {
                             seenLfhMismatch = true
-                            badPackReasons.add("BadPack evasion: Local vs Central Directory size mismatch on $name")
+                            badPackReasons.add("BadPack پنهان‌کاری: Local vs Central Directory size mismatch on $name")
                         }
                     }
                 }
@@ -226,7 +226,7 @@ object RawApkZipReader {
         }
 
         if (manifestFileCount > 1) {
-            badPackReasons.add("BadPack evasion: duplicate اندرویدManifest.xml entries ($manifestFileCount) in ZIP directory")
+            badPackReasons.add("BadPack پنهان‌کاری: duplicate اندرویدManifest.xml entries ($manifestFileCount) in ZIP directory")
         }
 
         return ParsedArchive(true, false, cdOffset, entries, badPackReasons)
@@ -340,7 +340,7 @@ object RawApkZipReader {
                 val sha = md.digest(cert.encoded).joinToString("") { "%02X".format(it) }
                 if (sha == aospTestKeySha256) foundTestKey = true
                 val subj = cert.subjectX500Principal?.name.orEmpty()
-                if (subj.contains("CN=اندروید Debug", ignoreCase = true)) foundDebug = true
+                if (subj.contains("CN=Android Debug", ignoreCase = true)) foundDebug = true
             } catch (_: Exception) {
                 // Ignore malformed cert
             }

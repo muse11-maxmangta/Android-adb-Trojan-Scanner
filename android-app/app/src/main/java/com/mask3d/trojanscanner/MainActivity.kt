@@ -355,7 +355,7 @@ class MainActivity : AppCompatActivity() {
         val dispText = if (posture.virtualDisplays.isEmpty()) {
             "هیچ‌کدام"
         } else {
-            "${posture.virtualDisplays.size} Active"
+            "${posture.virtualDisplays.size} فعال"
         }
         tvSecurityPosture.text =
             "Patch: ${posture.securityPatch} • USB Debug: $adbText • Virtual Displays: $dispText"
@@ -373,7 +373,7 @@ class MainActivity : AppCompatActivity() {
         if (saved.isNotBlank()) {
             etVtKey.setText(saved)
             tvSavedKeyHint.visibility = View.VISIBLE
-            tvSavedKeyHint.text = "Saved پایگاه امضای آفلاین کلید API loaded. Tap Save & اسکن to run."
+            tvSavedKeyHint.text = "Saved پایگاه امضای آفلاین کلید پایگاه امضا loaded. Tap Save & اسکن to run."
         } else {
             tvSavedKeyHint.visibility = View.GONE
         }
@@ -397,7 +397,7 @@ class MainActivity : AppCompatActivity() {
                     arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*")
                 )
             } catch (_: Exception) {
-                Toast.makeText(this, "Could not open file picker.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "انتخاب فایل باز نشد.", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -418,7 +418,7 @@ class MainActivity : AppCompatActivity() {
         btnStartVtScan.setOnClickListener {
             val key = etVtKey.text.toString().trim()
             if (key.length < 20) {
-                Toast.makeText(this, "چسباندن a valid پایگاه امضای آفلاین کلید API first.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "چسباندن a valid پایگاه امضای آفلاین کلید پایگاه امضا first.", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -445,13 +445,13 @@ class MainActivity : AppCompatActivity() {
         btnSkipVtWait.setOnClickListener {
             skipVtFlag.set(true)
             btnSkipVtWait.isEnabled = false
-            btnSkipVtWait.text = "SKIPPING..."
+            btnSkipVtWait.text = "رد کردنPING..."
         }
 
         cardVtSummary.setOnClickListener {
             if (cardTerminal.visibility != View.VISIBLE) {
                 cardTerminal.visibility = View.VISIBLE
-                btnToggleLog.text = "HIDE CMD LOG"
+                btnToggleLog.text = "HIDE گزارش اسکن"
             }
         }
 
@@ -480,7 +480,7 @@ class MainActivity : AppCompatActivity() {
                 btnToggleLog.text = "نمایش گزارش اسکن"
             } else {
                 cardTerminal.visibility = View.VISIBLE
-                btnToggleLog.text = "HIDE CMD LOG"
+                btnToggleLog.text = "HIDE گزارش اسکن"
             }
         }
 
@@ -578,9 +578,9 @@ class MainActivity : AppCompatActivity() {
         )
 
         val label = if (removedPackages.size == 1) {
-            "حذف نصبed app removed from results."
+            "حذف نصبed برنامه removed from نتیجه‌ها."
         } else {
-            "${removedPackages.size} uninstalled apps removed from results."
+            "${removedPackages.size} uninstalled برنامه‌ها removed from نتیجه‌ها."
         }
         Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
     }
@@ -588,21 +588,21 @@ class MainActivity : AppCompatActivity() {
     private fun showLivePostureDialog() {
         loadVersionAndPosture()
         val p = lastPosture ?: ScannerEngine(this).collectDevicePosture()
-        val patchStatus = if (p.patchOutdated) "Older than 6 months" else "Up to date"
-        val usbStatus = if (p.adbEnabled) "ON (Turn off in Developer Options if not in use)" else "OFF"
-        val wifiStatus = if (p.wifiAdbEnabled) "ON (Turn off in Developer Options if not in use)" else "OFF"
+        val patchStatus = if (p.patchOutdated) "Older than 6 months" else "Up to تاریخ"
+        val usbStatus = if (p.adbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "OFF"
+        val wifiStatus = if (p.wifiAdbEnabled) "روشن (Turn off in Developer Options if نه in use)" else "OFF"
         val displayStatus = if (p.virtualDisplays.isEmpty()) {
-            "هیچ‌کدام detected"
+            "هیچ‌کدام شناسایی شد"
         } else {
             p.virtualDisplays.joinToString("\n  • ", prefix = "\n  • ")
         }
         val msg = """
-Live readings directly from your device:
+Live readings directly from your دستگاه:
 
 • اندروید امنیت Patch: ${p.securityPatch} ($patchStatus)
 • USB Debugging (ADB): $usbStatus
 • Wireless Debugging: $wifiStatus
-• Active Virtual / Cast Displays: $displayStatus
+• فعال Virtual / Cast Displays: $displayStatus
         """.trimIndent()
 
         AlertDialog.Builder(this)
@@ -621,18 +621,18 @@ Live readings directly from your device:
 
     private fun showSafeModeGuideDialog() {
         val message = """
-If a banking trojan blocks you from tapping حذف نصب or closes تنظیمات automatically, restart into اندروید امن Mode:
+If a تروجان بانکی blocks you from tapping حذف نصب or closes تنظیمات automatically, restart into اندروید امن حالت:
 
 1. Hold the Power button (or Power + Volume Up on newer phones) until the power menu appears.
-2. Press and hold "Power off" or "Restart" on screen until "Reboot to safe mode" pops up, then tap باشه.
-3. Wait for your phone to boot with "سالم mode" shown in the bottom corner (all third party trojans are disabled here).
-4. باز کردن تنظیمات > امنیت > دستگاه Admin برنامه‌ها and turn OFF any suspicious app.
-5. باز کردن تنظیمات > برنامه‌ها, find the suspicious app, and tap حذف نصب.
-6. Restart your phone normally to exit امن Mode.
+2. Press و hold "Power off" or "Restart" on صفحه until "Reboot to سالم حالت" pops up, then tap باشه.
+3. Wait برای your گوشی to روشن شدن گوشی با "سالم حالت" shown in the bottom corner (all third party trojans are disabled here).
+4. باز کردن تنظیمات > امنیت > دستگاه مدیر برنامه‌ها و turn خاموش any مشکوک برنامه.
+5. باز کردن تنظیمات > برنامه‌ها, find the مشکوک برنامه, و tap حذف نصب.
+6. Restart your گوشی normally to exit امن حالت.
         """.trimIndent()
 
         AlertDialog.Builder(this)
-            .setTitle("امن Mode تروجان Removal Guide")
+            .setTitle("امن حالت تروجان Removal Guide")
             .setMessage(message)
             .setPositiveButton("GOT IT", null)
             .setNeutralButton("OPEN DEVICE ADMIN") { _, _ ->
@@ -645,7 +645,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
-            Toast.makeText(this, "خیر browser found to open link.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "خیر browser پیدا شد to باز link.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -715,7 +715,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         if (cancelScanDialog?.isShowing == true) return
         val dialog = AlertDialog.Builder(this)
             .setTitle("لغو اسکن?")
-            .setMessage("A scan is currently in progress. Do you want to cancel the scan and return to the home screen, or continue scanning?")
+            .setMessage("A اسکن is الان in progress. Do you want to لغو the اسکن و return to the صفحه اصلی صفحه, or continue scanning?")
             .setPositiveButton("CANCEL اسکن") { _, _ ->
                 cancelActiveScanAndGoHome()
             }
@@ -773,7 +773,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         tvScanPhase.text = "Initializing scanner..."
         btnSkipVtWait.visibility = View.GONE
         btnSkipVtWait.isEnabled = true
-        btnSkipVtWait.text = "SKIP VT WAIT & SHOW RESULTS"
+        btnSkipVtWait.text = "رد کردن انتظار & SHOW RESULTS"
 
         rootContent.gravity = Gravity.TOP
         cardSetup.visibility = View.GONE
@@ -934,19 +934,19 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_critical)
                     tvVerdictTitle.text = "خطر زیاد RISK: TROJAN APK DETECTED!"
                     tvVerdictSubtitle.text =
-                        "Do NOT install this APK file. Strong banking trojan or برنامه مخفی نصب‌کننده indicators were found."
+                        "Do NOT نصب این APK فایل. Strong تروجان بانکی or برنامه مخفی نصب‌کننده نشانه‌ها were پیدا شد."
                 }
                 RiskLevel.HIGH -> {
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_high)
                     tvVerdictTitle.text = "WARNING: SUSPICIOUS APK FILE"
                     tvVerdictSubtitle.text =
-                        "مشکوک permissions or payload traits found. Only install if you fully trust the source."
+                        "مشکوک دسترسی‌ها or بار مخفی traits پیدا شد. Only نصب if you fully trust the منبع."
                 }
                 RiskLevel.SAFE -> {
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_safe)
                     tvVerdictTitle.text = "این فایل سالم به نظر می‌رسد"
                     tvVerdictSubtitle.text =
-                        "خیر banking trojan markers, malformed manifests, or hidden برنامه مخفی نصب‌کننده payloads detected in this APK."
+                        "خیر تروجان بانکی markers, malformed manifests, or پنهان برنامه مخفی نصب‌کننده بار مخفی پیدا شد in این APK."
                 }
             }
         } else {
@@ -957,19 +957,19 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_critical)
                     tvVerdictTitle.text = "خطر زیاد RISK: TROJAN DETECTED!"
                     tvVerdictSubtitle.text =
-                        "Strong banking trojan or برنامه مخفی نصب‌کننده signs found (${summary.criticalCount} critical). Inspect and uninstall flagged apps below."
+                        "Strong تروجان بانکی or برنامه مخفی نصب‌کننده signs پیدا شد (${summary.criticalCount} critical). Inspect و uninstall علامت‌خورده برنامه‌ها زیر."
                 }
                 RiskLevel.HIGH -> {
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_high)
                     tvVerdictTitle.text = "WARNING: SUSPICIOUS APP FOUND"
                     tvVerdictSubtitle.text =
-                        "مشکوک permissions or برنامه مخفی نصب‌کننده traits detected. Check the flagged apps below and uninstall any you do not recognize."
+                        "مشکوک دسترسی‌ها or برنامه مخفی نصب‌کننده traits شناسایی شد. Check the علامت‌خورده برنامه‌ها زیر و uninstall any you do نه recognize."
                 }
                 RiskLevel.SAFE -> {
                     cardVerdict.setBackgroundResource(R.drawable.bg_badge_safe)
-                    tvVerdictTitle.text = "PHONE LOباشهS سالم"
+                    tvVerdictTitle.text = "گوشی سالم به نظر می‌رسد"
                     tvVerdictSubtitle.text =
-                        "خیر banking trojans, active دسترسی‌پذیری spyware hooks, or hidden برنامه مخفی نصب‌کننده payloads found across ${summary.totalUserApps} user apps."
+                        "خیر تروجان بانکیs, active دسترسی‌پذیری جاسوس‌افزار دسترسی‌ها, or پنهان برنامه مخفی نصب‌کننده بار مخفیs پیدا شد across ${summary.totalUserApps} کاربر برنامه‌ها."
                 }
             }
         }
@@ -980,9 +980,9 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             val cleanCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious == 0 }
             val flaggedCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious > 0 }
             val notDbCnt = summary.vtRecords.count { it.httpCode == 404 }
-            tvVtSummaryTitle.text = "پایگاه امضای آفلاین API v3 • ${summary.vtCheckedCount} Checked"
+            tvVtSummaryTitle.text = "پایگاه امضای آفلاین  • ${summary.vtCheckedCount} Checked"
             tvVtSummaryBody.text =
-                "${summary.vtConnectionStatus}\nسالم: $cleanCnt • Flagged: $flaggedCnt • نهt in DB: $notDbCnt (tap to view CMD log)"
+                "${summary.vtConnectionStatus}\nسالم: $cleanCnt • شناسایی‌شده توسط: $flaggedCnt • نهt in پایگاه داده: $notDbCnt (tap to view CMD گزارش)"
         } else {
             cardVtSummary.visibility = View.GONE
         }
@@ -1027,7 +1027,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                 }
                 ResultTab.THREATS -> {
                     if (summary.findings.isEmpty()) {
-                        tvFindingsHeader.text = "0 threats found. Tap any box above to inspect apps."
+                        tvFindingsHeader.text = "0 threats پیدا شد. Tap any box above to inspect برنامه‌ها."
                     } else {
                         tvFindingsHeader.text = "شناسایی شد تهدیدها (${summary.findings.size})"
                     }
@@ -1040,9 +1040,9 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
 
         if (itemsToDisplay.isEmpty()) {
             if (tab == ResultTab.SIDELOAD) {
-                tvFindingsHeader.text = "0 sideloaded apps found. همه user apps came from official stores."
+                tvFindingsHeader.text = "0 نصب‌شده از منبع ناشناس برنامه‌ها پیدا شد. همه کاربر برنامه‌ها came from official stores."
             } else if (tab == ResultTab.ACCESSIBILITY) {
-                tvFindingsHeader.text = "0 apps have دسترسی‌پذیری Service turned ON."
+                tvFindingsHeader.text = "0 برنامه‌ها have دسترسی‌پذیری سرویس turned روشن."
             }
             return
         }
@@ -1090,15 +1090,15 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                 tvBadge.setBackgroundResource(R.drawable.bg_badge_neutral)
             }
             AppBadgeType.ACCESSIBILITY_ACTIVE -> {
-                tvBadge.text = "ACCESS. ON"
+                tvBadge.text = "ACCESS. روشن"
                 tvBadge.setBackgroundResource(R.drawable.bg_badge_high)
             }
             AppBadgeType.DEVICE_ADMIN_ACTIVE -> {
-                tvBadge.text = "ADMIN ON"
+                tvBadge.text = "ADMIN روشن"
                 tvBadge.setBackgroundResource(R.drawable.bg_badge_high)
             }
             AppBadgeType.APK_FILE -> {
-                tvBadge.text = "APK سالم"
+                tvBadge.text = "این فایل سالم به نظر می‌رسد"
                 tvBadge.setBackgroundResource(R.drawable.bg_badge_safe)
             }
         }
@@ -1153,7 +1153,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             btnCopyHash.setOnClickListener {
                 val cb = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 cb?.setPrimaryClip(ClipData.newPlainText("APK SHA256", finding.sha256))
-                Toast.makeText(this, "SHA256 copied!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "SHA256 کپی شد!", Toast.LENGTH_SHORT).show()
             }
         } else {
             btnViewVt.visibility = View.GONE
@@ -1170,16 +1170,16 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             appendLine("Virtual Displays / Mirroring: ${if (summary.posture.virtualDisplays.isEmpty()) "NONE" else summary.posture.virtualDisplays.joinToString(", ")}")
             appendLine("نتیجه: ${summary.overallنتیجه.name} | Duration: ${String.format(Locale.US, "%.1f", summary.scanDurationSec)}s")
             if (!summary.isStandaloneApkScan) {
-                appendLine("کاربر برنامه‌ها: ${summary.totalUserApps} | OEM Preloads Skipped: ${summary.oemSkippedCount} | نصب‌شده از منبع ناشناس: ${summary.sideloadedCount} | Threats: ${summary.findings.size}")
-                appendLine("فعال دسترسی‌پذیری: ${summary.activeAccessibilityCount} | Active User Admins: ${summary.activeDeviceAdminCount} | VPN Active: ${if (summary.vpnActive) "YES" else "NO"}")
+                appendLine("کاربر برنامه‌ها: ${summary.totalUserApps} | سازنده Preloads رد شد: ${summary.oemSkippedCount} | نصب‌شده از منبع ناشناس: ${summary.sideloadedCount} | Threats: ${summary.findings.size}")
+                appendLine("فعال دسترسی‌پذیری: ${summary.activeAccessibilityCount} | مدیران دستگاه فعال: ${summary.activeDeviceAdminCount} | VPN فعال: ${if (summary.vpnActive) "YES" else "NO"}")
             }
-            appendLine("پایگاه امضای آفلاین API: ${summary.vtConnectionStatus}")
+            appendLine("پایگاه امضای آفلاین : ${summary.vtConnectionStatus}")
             appendLine()
 
             if (summary.vtModeEnabled) {
-                appendLine("=== پایگاه امضای آفلاین API v3 Lookup جزئیات ===")
+                appendLine("=== پایگاه امضای آفلاین  Lookup جزئیات ===")
                 if (summary.vtRecords.isEmpty()) {
-                    appendLine("خیر lookups performed.")
+                    appendLine("خیر بررسی performed.")
                 } else {
                     for (rec in summary.vtRecords) {
                         appendLine("* ${rec.appName} (${rec.packageName})")
@@ -1196,10 +1196,10 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
 
             appendLine("=== شناسایی شد تهدیدها (${summary.findings.size}) ===")
             if (summary.findings.isEmpty()) {
-                appendLine("خیر trojans or برنامه مخفی نصب‌کنندهs found.")
+                appendLine("خیر trojans or برنامه مخفی نصب‌کنندهs پیدا شد.")
             } else {
                 for (f in summary.findings) {
-                    appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | Score: ${f.riskScore}")
+                    appendLine("[${f.riskLevel.name}] ${f.appName} (${f.packageName}) | امتیاز: ${f.riskScore}")
                     appendLine("  منبع: ${f.installerLabel}")
                     if (f.sha256.isNotBlank()) appendLine("  SHA256: ${f.sha256}")
                     f.reasons.forEach { appendLine("  * $it") }
@@ -1220,14 +1220,14 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
                 }
                 appendLine()
 
-                appendLine("=== همه کاربر برنامه‌ها بررسیed (${summary.scannedUserAppNames.size}) ===")
+                appendLine("=== همه کاربر برنامه‌ها بررسی شد (${summary.scannedUserAppNames.size}) ===")
                 for (u in summary.scannedUserAppNames) {
                     appendLine("* $u")
                 }
                 appendLine()
             }
 
-            appendLine("=== Live بررسی امنیتی Console Log ===")
+            appendLine("=== Live بررسی امنیتی Console گزارش ===")
             for (line in plainLogLines) {
                 appendLine(line)
             }
@@ -1239,7 +1239,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
         val report = buildFullReportText(summary)
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("تروجان اسکن گزارش", report))
-        Toast.makeText(this, "Full scan report copied to clipboard!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Full اسکن گزارش کپی شد to clipboard!", Toast.LENGTH_SHORT).show()
     }
 
     private fun shareSummaryReport() {
@@ -1256,4 +1256,4 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
 
 private fun faSeverity(s: String): String = when (s.uppercase()) { "CRITICAL" -> "خیلی خطرناک"; "HIGH" -> "خطر زیاد"; "MEDIUM" -> "خطر متوسط"; "LOW" -> "خطر کم"; "INFO" -> "اطلاع‌رسانی"; "NONE" -> "بدون خطر"; else -> s }
 private fun faVerdict(s: String): String = when (s.uppercase()) { "CLEAN", "SAFE" -> "سالم"; "MALWARE" -> "بدافزار"; "TROJAN" -> "تروجان"; "SPYWARE" -> "جاسوس‌افزار"; "RANSOMWARE" -> "باج‌افزار"; "ADWARE" -> "تبلیغات مزاحم"; "PUA" -> "برنامه ناخواسته"; "SUSPICIOUS" -> "مشکوک"; "UNKNOWN" -> "نامشخص"; "VIRUS" -> "ویروس"; "INFECTED" -> "آلوده"; "DANGEROUS" -> "خطرناک"; "NOT_FOUND", "NOT FOUND" -> "پیدا نشد"; else -> s }
-private fun faCategory(s: String): String = when (s) { "Accessibility" -> "دسترسی‌پذیری"; "SMS" -> "پیامک"; "Overlay" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "Trojan" -> "تروجان"; "Malware" -> "بدافزار"; "Permissions" -> "دسترسی‌ها"; "Installer" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "Device Admin" -> "مدیر دستگاه"; "Notification" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "Scam" -> "کلاهبرداری"; "Suspicious" -> "مشکوک"; "Unknown" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }
+private fun faCategory(s: String): String = when (s) { "Accessibility" -> "دسترسی‌پذیری"; "SMS" -> "پیامک"; "Overlay" -> "نمایش روی صفحه"; "Banking" -> "بانکی"; "Dropper" -> "برنامه مخفی"; "Spyware" -> "جاسوس‌افزار"; "Ransomware" -> "باج‌افزار"; "Adware" -> "تبلیغات مزاحم"; "Trojan" -> "تروجان"; "Malware" -> "بدافزار"; "Permissions" -> "دسترسی‌ها"; "Installer" -> "نصب‌کننده"; "Certificate" -> "گواهی امضا"; "Native Code" -> "کد بومی"; "Obfuscation" -> "پنهان‌سازی کد"; "Persistence" -> "ماندگاری"; "دستگاه مدیر" -> "مدیر دستگاه"; "Notification" -> "اعلان"; "Clipboard" -> "حافظه موقت"; "Phishing" -> "فیشینگ"; "Scam" -> "کلاهبرداری"; "Suspicious" -> "مشکوک"; "Unknown" -> "نامشخص"; "General" -> "عمومی"; "Privacy" -> "حریم خصوصی"; "Network" -> "شبکه"; else -> s }
