@@ -14,8 +14,8 @@ android {
         applicationId = "com.mask3d.trojanscanner"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.4.5"
+        versionCode = 1
+        versionName = "1.0"
     }
 
     dependenciesInfo {

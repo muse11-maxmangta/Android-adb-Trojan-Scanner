@@ -1,0 +1,18 @@
+{
+  "name": "علی‌گارد - پایگاه امضای آفلاین",
+  "version": "1.0",
+  "note": "Bundled offline signature database. No redistributable hash database was present in the upstream repo; heuristic signatures in ScannerEngine remain the primary offline detection. Add known-bad SHA-256 hashes under sha256 as hash:name.",
+  "sha256": {},
+  "heuristic_categories": [
+    "banking_trojan",
+    "accessibility_abuse",
+    "overlay_attack",
+    "sms_otp_theft",
+    "device_admin_abuse",
+    "hidden_dropper",
+    "sideloaded_suspicious",
+    "fake_banking_app",
+    "spyware",
+    "ransomware"
+  ]
+}

@@ -1,12 +1,12 @@
 package com.mask3d.trojanscanner
 
-enum class RiskLevel {
+enum class خطرLevel {
     CRITICAL,
     HIGH,
     SAFE
 }
 
-enum class AppBadgeType {
+enum class برنامهBadgeType {
     TROJAN_RISK,
     SUSPICIOUS,
     TRUSTED_MOD,
@@ -26,57 +26,57 @@ data class VtCheckRecord(
     val suspicious: Int,
     val harmless: Int,
     val undetected: Int,
-    val totalEngines: Int,
-    val flaggedVendors: List<String>,
+    val totalموتورها: Int,
+    val flaggedارائه‌دهندهs: List<String>,
     val detailMessage: String
 )
 
-data class DevicePosture(
+data class دستگاهPosture(
     val securityPatch: String,
     val patchOutdated: Boolean,
-    val adbEnabled: Boolean,
-    val wifiAdbEnabled: Boolean,
+    val adbفعال: Boolean,
+    val wifiAdbفعال: Boolean,
     val virtualDisplays: List<String>
 )
 
-data class AppFinding(
+data class برنامهFinding(
     val appName: String,
     val packageName: String,
     val installerLabel: String,
-    val isSideloaded: Boolean,
+    val isنصب‌شده از منبع خارجی: Boolean,
     val isWhitelisted: Boolean,
-    val hasActiveAccessibility: Boolean,
-    val hasActiveDeviceAdmin: Boolean = false,
-    val declaresDeviceAdmin: Boolean = false,
+    val hasفعالدسترسی‌پذیری: Boolean,
+    val hasفعالدستگاهAdmin: Boolean = false,
+    val declaresدستگاهAdmin: Boolean = false,
     val isStandaloneApk: Boolean = false,
-    val riskScore: Int,
-    val riskLevel: RiskLevel,
-    val badgeType: AppBadgeType,
+    val riskامتیاز: Int,
+    val riskLevel: خطرLevel,
+    val badgeType: برنامهBadgeType,
     val reasons: List<String>,
     val sha256: String,
-    val vtSummary: String? = null
+    val vtخلاصه: String? = null
 )
 
-data class ScanSummary(
-    val isStandaloneApkScan: Boolean = false,
-    val totalUserApps: Int,
-    val sideloadedCount: Int,
-    val oemSkippedCount: Int,
-    val whitelistedCount: Int,
-    val activeAccessibilityCount: Int,
-    val activeDeviceAdminCount: Int,
-    val vpnActive: Boolean,
-    val posture: DevicePosture,
-    val criticalCount: Int,
-    val highCount: Int,
-    val overallVerdict: RiskLevel,
-    val findings: List<AppFinding>,
-    val sideloadedApps: List<AppFinding>,
-    val accessibilityApps: List<AppFinding>,
-    val scannedUserAppNames: List<String>,
+data class اسکنخلاصه(
+    val isStandaloneApkاسکن: Boolean = false,
+    val totalکاربربرنامه‌ها: Int,
+    val sideloadedتعداد: Int,
+    val oemSkippedتعداد: Int,
+    val whitelistedتعداد: Int,
+    val activeدسترسی‌پذیریتعداد: Int,
+    val activeدستگاهAdminتعداد: Int,
+    val vpnفعال: Boolean,
+    val posture: دستگاهPosture,
+    val criticalتعداد: Int,
+    val highتعداد: Int,
+    val overallVerdict: خطرLevel,
+    val findings: List<برنامهFinding>,
+    val sideloadedبرنامه‌ها: List<برنامهFinding>,
+    val accessibilityبرنامه‌ها: List<برنامهFinding>,
+    val scannedکاربربرنامهNames: List<String>,
     val scanDurationSec: Double,
-    val vtModeEnabled: Boolean,
+    val vtModeفعال: Boolean,
     val vtConnectionStatus: String,
-    val vtCheckedCount: Int,
+    val vtCheckedتعداد: Int,
     val vtRecords: List<VtCheckRecord>
 )

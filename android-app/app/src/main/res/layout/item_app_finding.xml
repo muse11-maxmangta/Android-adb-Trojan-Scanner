@@ -21,12 +21,12 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvAppName"
+                android:id="@+id/tvبرنامهName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="App Name"
+                android:text="برنامه Name"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp"
+                android:textاندازه="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -37,22 +37,22 @@
                 android:fontFamily="monospace"
                 android:text="com.example.app"
                 android:textColor="@color/text_secondary"
-                android:textSize="11.5sp" />
+                android:textاندازه="11.5sp" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tvRiskBadge"
+            android:id="@+id/tvخطرBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginشروع="8dp"
             android:background="@drawable/bg_badge_neutral"
-            android:paddingStart="10dp"
+            android:paddingشروع="10dp"
             android:paddingEnd="10dp"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:text="SIDELOADED"
             android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
+            android:textاندازه="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -63,30 +63,30 @@
         android:layout_marginTop="6dp"
         android:text="Source: Manual APK Install"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:textاندازه="12sp" />
 
     <TextView
-        android:id="@+id/tvReasons"
+        android:id="@+id/tvدلایل"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="3dp"
-        android:text="• Reason details"
+        android:text="• دلیل details"
         android:textColor="@color/text_primary"
-        android:textSize="12.5sp" />
+        android:textاندازه="12.5sp" />
 
     <TextView
-        android:id="@+id/tvVtResult"
+        android:id="@+id/tvVtنتیجه"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="VirusTotal: Clean"
+        android:text="پایگاه امضای آفلاین: پاک"
         android:textColor="@color/accent_cyan"
-        android:textSize="12sp"
+        android:textاندازه="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Primary Settings Row -->
+    <!-- Primary تنظیمات Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUninstall"
+            android:id="@+id/btnحذف نصب"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="40dp"
@@ -102,40 +102,40 @@
             android:layout_weight="1"
             android:text="APP INFO"
             android:textColor="@color/text_primary"
-            android:textSize="11sp"
+            android:textاندازه="11sp"
             app:cornerRadius="8dp"
             app:strokeColor="@color/border_subtle" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAccessibility"
+            android:id="@+id/btnدسترسی‌پذیری"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="40dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginشروع="4dp"
             android:layout_weight="1"
             android:text="ACCESSIBILITY"
             android:textColor="#FFAB00"
-            android:textSize="11sp"
+            android:textاندازه="11sp"
             android:visibility="gone"
             app:cornerRadius="8dp"
             app:strokeColor="#FFAB00" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDeviceAdmin"
+            android:id="@+id/btnدستگاهAdmin"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="40dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginشروع="4dp"
             android:layout_weight="1"
             android:text="DEVICE ADMIN"
             android:textColor="#FF5252"
-            android:textSize="11sp"
+            android:textاندازه="11sp"
             android:visibility="gone"
             app:cornerRadius="8dp"
             app:strokeColor="#FF5252" />
     </LinearLayout>
 
-    <!-- VirusTotal & Hash Row -->
+    <!-- پایگاه امضای آفلاین & هش Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -151,21 +151,21 @@
             android:layout_weight="1"
             android:text="VIEW ON VT ↗"
             android:textColor="@color/accent_cyan"
-            android:textSize="10.5sp"
+            android:textاندازه="10.5sp"
             android:visibility="gone"
             app:cornerRadius="8dp"
             app:strokeColor="@color/border_subtle" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCopyHash"
+            android:id="@+id/btnکپیهش"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="38dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginشروع="4dp"
             android:layout_weight="1"
             android:text="COPY SHA256"
             android:textColor="@color/text_secondary"
-            android:textSize="10.5sp"
+            android:textاندازه="10.5sp"
             android:visibility="gone"
             app:cornerRadius="8dp"
             app:strokeColor="@color/border_subtle" />

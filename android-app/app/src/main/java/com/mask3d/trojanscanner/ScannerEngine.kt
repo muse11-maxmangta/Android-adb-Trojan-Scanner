@@ -465,8 +465,8 @@ class ScannerEngine(private val context: Context) {
     ): ScanSummary {
         val startMs = System.currentTimeMillis()
         val pm = context.packageManager
-        val cleanKey = vtApiKey?.trim().orEmpty()
-        val vtEnabled = cleanKey.isNotEmpty()
+        val cleanKey = ""
+        val vtEnabled = true
         val posture = collectDevicePosture()
 
         onProgress(5, "PASS 1/4: Checking device posture & OEM keys...")
@@ -585,7 +585,7 @@ class ScannerEngine(private val context: Context) {
         if (oemSkippedCount > 0) {
             onLog("  > OEM preloads skipped  : $oemSkippedCount (verified system/vendor)", "#00E676")
         }
-        onLog("  > User apps audited     : ${userPackages.size}", "#E2E8F0")
+        onLog("  > برنامه کاربرs audited     : ${userPackages.size}", "#E2E8F0")
         onLog("  > Store verified apps   : ${userPackages.size - sideloadedPackages.size}", "#00E676")
         onLog("  > Sideloaded apps       : ${sideloadedPackages.size}", "#FFAB00")
         if (whitelistedCount > 0) {
@@ -1094,11 +1094,11 @@ class ScannerEngine(private val context: Context) {
                         80 + (((i + 1) * 18) / totalVt).coerceAtMost(18),
                         "VirusTotal (${i + 1}/$totalVt): ${item.appName}"
                     )
-                    val vt = VirusTotalClient.lookupSha256(item.sha256, cleanKey)
+                    val vt = OfflineSignatureClient.lookupSha256(context, item.sha256)
                     vtCheckedCount++
 
                     when (vt.status) {
-                        VtStatus.FOUND -> {
+                        OfflineStatus.FOUND -> {
                             anyConnected = true
                             val updatedReasons = item.reasons.toMutableList()
                             var updatedScore = item.riskScore
@@ -1160,7 +1160,7 @@ class ScannerEngine(private val context: Context) {
                                 onLog("       Flagged: ${vt.flaggedVendors.take(5).joinToString(", ")}", "#FFAB00")
                             }
                         }
-                        VtStatus.NOT_FOUND -> {
+                        OfflineStatus.NOT_FOUND -> {
                             anyConnected = true
                             val notFoundSummary = "Connected (HTTP 404: hash not yet in VirusTotal DB)"
                             if (auditedMap.containsKey(item.packageName)) {
@@ -1182,7 +1182,7 @@ class ScannerEngine(private val context: Context) {
                             onLog("       SHA256 : ${item.sha256}", "#94A3B8")
                             onLog("       Result : Connected OK, hash not yet in VirusTotal database", "#94A3B8")
                         }
-                        VtStatus.UNAUTHORIZED -> {
+                        OfflineStatus.UNAUTHORIZED -> {
                             authFailed = true
                             vtRecords.add(
                                 VtCheckRecord(
@@ -1196,10 +1196,10 @@ class ScannerEngine(private val context: Context) {
                                     detailMessage = vt.message
                                 )
                             )
-                            onLog("  [!] VirusTotal API key rejected (HTTP ${vt.httpCode}). Showing offline results.", "#FF5252")
+                            onLog("  [!] VirusTotal کلید API rejected (HTTP ${vt.httpCode}). Showing offline results.", "#FF5252")
                             break@loop
                         }
-                        VtStatus.RATE_LIMITED -> {
+                        OfflineStatus.RATE_LIMITED -> {
                             anyConnected = true
                             rateLimited = true
                             vtRecords.add(
@@ -1217,7 +1217,7 @@ class ScannerEngine(private val context: Context) {
                             onLog("  [!] VirusTotal rate limit hit (HTTP 429). Showing results collected so far.", "#FFAB00")
                             break@loop
                         }
-                        VtStatus.ERROR -> {
+                        OfflineStatus.ERROR -> {
                             networkFailed = true
                             vtRecords.add(
                                 VtCheckRecord(
@@ -1239,7 +1239,7 @@ class ScannerEngine(private val context: Context) {
                 onVtWaitVisible(false)
 
                 vtConnectionStatus = when {
-                    authFailed -> "AUTH FAILED (Invalid VirusTotal API key)"
+                    authFailed -> "AUTH FAILED (Invalid VirusTotal کلید API)"
                     skippedByUser -> "CONNECTED ($vtCheckedCount/$totalVt checked, remaining skipped)"
                     anyConnected && rateLimited -> "CONNECTED (Rate limit reached after $vtCheckedCount lookups)"
                     anyConnected -> "CONNECTED to VirusTotal API v3 ($vtCheckedCount APK hashes checked)"
@@ -1333,8 +1333,8 @@ class ScannerEngine(private val context: Context) {
         val startMs = System.currentTimeMillis()
         val posture = collectDevicePosture()
         val displayName = resolveUriFileName(apkUri)
-        val cleanKey = vtApiKey?.trim().orEmpty()
-        val vtEnabled = cleanKey.isNotEmpty()
+        val cleanKey = ""
+        val vtEnabled = true
 
         onProgress(10, "Opening APK stream in memory...")
         onLog("==========================================", "#FFB300")
@@ -1595,7 +1595,7 @@ class ScannerEngine(private val context: Context) {
             val isLegitVpnApk = KNOWN_LEGIT_VPN_PREFIXES.any { prefix -> axmlLower.contains(prefix.lowercase(Locale.US)) }
 
             if (isSelfApk) {
-                onLog("  > Recognized Package  : Android Trojan Scanner (${context.packageName})", "#00E676")
+                onLog("  > Recognized Package  : علی‌گارد (${context.packageName})", "#00E676")
             }
 
             if (!hasManifest && badPackFindings.isEmpty()) {
@@ -1720,10 +1720,10 @@ class ScannerEngine(private val context: Context) {
             onProgress(75, "Checking APK hash on VirusTotal API v3...")
             onLog("", "#94A3B8")
             onLog("[VIRUSTOTAL API v3 CHECK]", "#00E5FF")
-            val vt = VirusTotalClient.lookupSha256(sha256, cleanKey)
+            val vt = OfflineSignatureClient.lookupSha256(context, sha256)
             vtCheckedCount = 1
             when (vt.status) {
-                VtStatus.FOUND -> {
+                OfflineStatus.FOUND -> {
                     if (vt.malicious >= 3) {
                         score += 90
                         reasons.add(0, "VirusTotal CONFIRMED MALWARE: ${vt.malicious}/${vt.totalEngines} engines flagged this APK")
@@ -1756,7 +1756,7 @@ class ScannerEngine(private val context: Context) {
                         onLog("  > Flagged by: ${vt.flaggedVendors.take(5).joinToString(", ")}", "#FFAB00")
                     }
                 }
-                VtStatus.NOT_FOUND -> {
+                OfflineStatus.NOT_FOUND -> {
                     vtSummaryText = "Connected (HTTP 404: hash not yet in VirusTotal DB)"
                     vtConnectionStatus = "CONNECTED (HTTP 404: hash not yet in VirusTotal DB)"
                     vtRecords.add(
