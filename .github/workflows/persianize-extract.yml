@@ -12,26 +12,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract UI strings
         run: |
+          grep -RInE 'versionName|versionCode|INTERNET|uses-permission' android-app/app/build.gradle* android-app/app/src/main/AndroidManifest.xml || true
           python3 - <<'PY'
           import pathlib, re
           root=pathlib.Path('android-app/app/src/main')
-          out=[]
           for p in sorted(root.rglob('*')):
               if p.suffix not in ('.kt','.xml'): continue
-              if 'offline_signatures' in p.name: continue
               t=p.read_text(errors='ignore')
-              vals=[]
               if p.suffix=='.kt':
-                  vals=re.findall(r'"((?:\\.|[^"\\])*)"',t)
+                  vals=re.findall(r'"""(.*?)"""',t,re.S)+re.findall(r'"((?:\\.|[^"\\])*)"',t)
               else:
-                  vals=re.findall(r'>([^<>]+)<',t)+re.findall(r'android:(?:text|hint|contentDescription)="([^"]+)"',t)
+                  vals=re.findall(r'android:(?:text|hint|contentDescription)="([^"]+)"',t)+re.findall(r'>([^<>]+)<',t)
+              seen=[]
               for v in vals:
-                  if re.search(r'[A-Za-z]{2,}',v):
-                      out.append(f"{p.name} :: {v}")
-          pathlib.Path('strings.txt').write_text("\n".join(dict.fromkeys(out)))
-          print("\n".join(dict.fromkeys(out)))
+                  v=v.strip()
+                  if not v or v in seen: continue
+                  if not re.search(r'[\u0600-\u06FF]',v) and ' ' not in v: continue
+                  if re.fullmatch(r'[A-Za-z0-9_./:@%+\- ]+',v) and ('.' in v or '/' in v or '_' in v) and not re.search(r' (the|and|is|to|for|with|not|found|scan) ',v,re.I): continue
+                  seen.append(v)
+              if seen:
+                  print(f"=== {p} ({len(seen)})")
+                  for v in seen: print(p.name,'::',v.replace(chr(10),'\\n'))
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ui-strings
-          path: strings.txt
