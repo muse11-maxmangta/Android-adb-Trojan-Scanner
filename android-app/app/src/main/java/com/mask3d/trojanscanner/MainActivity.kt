@@ -52,8 +52,6 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PREFS_NAME = "trojan_scanner_prefs"
         private const val KEY_VT_API = "vt_api_key"
-            "https://github.com/hunter-pkg/Android-adb-Trojan-Scanner/blob/main/PRIVACY_POLICY.md"
-            "https://github.com/hunter-pkg/Android-adb-Trojan-Scanner/releases/latest"
     }
 
     private enum class ResultTab {
