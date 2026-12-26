@@ -10,28 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix resource references and commit
+      - name: Fix corrupted identifiers and commit
         run: |
           python3 - <<'PY'
           import pathlib, re
-          M={'برنامه':'app','اسکن':'scan','گزارش':'report','نام':'name','عنوان':'title','متن':'text','دکمه':'button','خانه':'home','تنظیمات':'settings','حریم':'privacy','خصوصی':'privacy','نسخه':'version','خطر':'risk','نتیجه':'result','یافته':'finding','یافتهها':'findings','دسترسی':'access','اعلان':'notification','پیامک':'sms','تماس':'call','صفحه':'screen','آیکون':'icon','فایل':'file','گوشی':'phone','دستگاه':'device','کاربر':'user','مدیر':'admin','سرویس':'service','فعال':'active','سالم':'safe','مشکوک':'suspicious','خطرناک':'dangerous','بدافزار':'malware','تروجان':'trojan'}
+          F={'apkبررسی امنیتیs':'apkForensics','بررسی امنیتیs':'Forensics','overallنتیجه':'overallVerdict','vtخلاصه':'vtSummary','totalموتورها':'totalEngines','patchنهte':'patchNote','partsنهte':'partsNote','nameنهrm':'nameNorm','isنهtEmpty':'isNotEmpty','isنهtBlank':'isNotBlank','نهtEmpty':'notEmpty','CN=اندروید Debug':'CN=Android Debug','فایلها/':'assets/','/فروشنده/':'/vendor/','کارت محدودیت':'card limit','کارت activation':'card activation','SEND_پیامک':'SEND_SMS','_پیامک':'_SMS','پیامک_':'SMS_','نهne شناسایی شد':'هیچکدام شناسایی شد','برنامه کاربرs':'برنامههای کاربر','مدیر دستگاهs':'مدیران دستگاه','مدیر دستگاهistrator':'مدیر دستگاه','نهtification':'اعلان','ارائهدهندهs':'ارائهدهندهها','بررسیed':'بررسی شد','بررسیing':'در حال بررسی','LOباشهS':'به نظر میرسد','اندرویدManifest':'AndroidManifest','DeviceAdminتنظیمات':'DeviceAdminSettings','com.اندروید.':'com.android.','اندروید.permission':'android.permission','اندروید.intent':'android.intent','اندروید.settings':'android.settings','pan کارت':'pan card','کارت protection':'card protection','wedding کارت':'wedding card','shaadi کارت':'shaadi card','invitation کارت':'invitation card'}
           root=pathlib.Path('android-app/app/src/main')
           for p in sorted(root.rglob('*')):
               if p.suffix not in ('.kt','.xml'): continue
               t=p.read_text(errors='ignore'); orig=t
-              def fixref(m):
-                  s=m.group(0)
-                  for k in sorted(M,key=len,reverse=True): s=s.replace(k,M[k])
-                  return s
-              t=re.sub(r'@[a-z]+/[^"\s<>]+',fixref,t)
-              t=t.replace('@string/برنامه_name','@string/app_name')
-              t=re.sub(r'R\.string\.[^\s,)]+',fixref,t)
-              t=re.sub(r'R\.id\.[^\s,)]+',fixref,t)
+              for k in sorted(F,key=len,reverse=True): t=t.replace(k,F[k])
               if t!=orig: p.write_text(t); print('CHANGED',p)
-              for ref in sorted(set(re.findall(r'@[a-z]+/[^"\s<>]+',t))):
-                  if re.search(r'[\u0600-\u06FF]',ref): print('BADREF',p.name,ref)
+              for m in sorted(set(re.findall(r'\$\{[^}]*[\u0600-\u06FF][^}]*\}',t))): print('BADTEMPLATE',p.name,m)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android-app
-          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Fix app_name resource reference after Persian UI" && git push; fi
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Fix corrupted identifiers after Persian UI" && git push; fi
