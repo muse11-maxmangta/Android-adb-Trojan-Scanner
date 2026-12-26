@@ -28,7 +28,7 @@ jobs:
               if ' ' in s or re.search(r'[\u0600-\u06FF]',s):
                   for k in sorted(W,key=len,reverse=True): s=re.sub(r'\b'+re.escape(k)+r'\b',W[k],s)
             return s
-        def tr(s):
+          def tr(s):
                 p=re.split(r'(\$\{[^}]*\}|\$\w+|[\w]+(?:\.[\w]+)+)',s)
   
               return ''.join(x if i%2 else tr2(x) for i,x in enumerate(p))
