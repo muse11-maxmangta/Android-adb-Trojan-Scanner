@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var btnScanApk: MaterialButton
     private lateinit var btnOfflineScan: MaterialButton
-    private lateinit var btnVirusTotalScan: MaterialButton
+    private lateinit var btnپایگاه امضای آفلاینScan: MaterialButton
 
     private lateinit var etVtKey: EditText
     private lateinit var tvSavedKeyHint: TextView
@@ -257,7 +257,7 @@ class MainActivity : AppCompatActivity() {
 
         btnScanApk = findViewById(R.id.btnScanApk)
         btnOfflineScan = findViewById(R.id.btnOfflineScan)
-        btnVirusTotalScan = findViewById(R.id.btnVirusTotalScan)
+        btnپایگاه امضای آفلاینScan = findViewById(R.id.btnپایگاه امضای آفلاینScan)
 
         etVtKey = findViewById(R.id.etVtKey)
         tvSavedKeyHint = findViewById(R.id.tvSavedKeyHint)
@@ -974,7 +974,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             }
         }
 
-        // Compact VirusTotal Summary Card
+        // Compact پایگاه امضای آفلاین Summary Card
         if (summary.vtModeEnabled) {
             cardVtSummary.visibility = View.VISIBLE
             val cleanCnt = summary.vtRecords.count { it.httpCode == 200 && it.malicious == 0 }
