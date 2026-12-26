@@ -163,7 +163,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.cardVirusTotal).visibility = View.GONE
+        findViewById<View>(R.id.layoutVtBox).visibility = View.GONE
         findViewById<View>(R.id.btnCheckUpdates).visibility = View.GONE
 
         setupEdgeToEdgeInsets()
@@ -303,7 +303,7 @@ class MainActivity : AppCompatActivity() {
         btnScanAgain = findViewById(R.id.btnScanAgain)
     }
 
-    @SuppressLint("ClickableViewدسترسی‌پذیری")
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupTerminalNestedScrolling() {
         scrollTerminal.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -381,7 +381,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupClickListeners() {
         btnUpdateAction.setOnClickListener {
-            openUrlInBrowser(targetUrl)
         }
 
         btnUpdateInfo.setOnClickListener {
@@ -668,7 +667,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
 
     private fun openDeviceAdminSettings() {
         val candidates = listOf(
-            Intent().setClassName("com.android.settings", "com.android.settings.دستگاهAdminتنظیمات"),
+            Intent().setClassName("com.android.settings", "com.android.settings.DeviceAdminSettings"),
             Intent(Settings.ACTION_SECURITY_SETTINGS),
             Intent(Settings.ACTION_SETTINGS)
         )
@@ -1150,7 +1149,6 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             btnViewVt.visibility = View.VISIBLE
             btnCopyHash.visibility = View.VISIBLE
             btnViewVt.setOnClickListener {
-                openUrlInBrowser("https://www.virustotal.com/gui/file/${finding.sha256}")
             }
             btnCopyHash.setOnClickListener {
                 val cb = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -1213,7 +1211,7 @@ If a banking trojan blocks you from tapping حذف نصب or closes تنظیما
             if (!summary.isStandaloneApkScan) {
                 appendLine("=== نصب‌شده از منبع خارجی برنامه‌ها Inspected (${summary.sideloadedApps.size}) ===")
                 if (summary.sideloadedApps.isEmpty()) {
-                    appendLine("هیچ‌کدام.")
+                    appendLine("None.")
                 } else {
                     for (s in summary.sideloadedApps) {
                         val vtPart = if (!s.vtSummary.isNullOrBlank()) " | VT: ${s.vtSummary}" else ""
